@@ -1,0 +1,10 @@
+greennode-agentbase
+greennode-agent-bridge
+langchain>=1.2.0,<2.0.0
+langgraph>=1.0.0,<2.0.0
+langchain-openai>=1.1.0,<2.0.0
+python-dotenv
+tavily-python
+yfinance
+duckduckgo-search
+wikipedia

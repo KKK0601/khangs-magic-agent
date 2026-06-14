@@ -1,0 +1,137 @@
+name: Build & Deploy khangs-magic-agent
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: vcr.vngcloud.vn
+  REPO: 111480-abp111794
+  IMAGE_NAME: khangs-magic-agent
+  RUNTIME_NAME: khangs-magic-agent
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get IAM token
+        id: iam
+        run: |
+          RESPONSE=$(curl -s -X POST "https://iam.api.vngcloud.vn/accounts-api/v2/auth/token" \
+            -u "${{ secrets.GREENNODE_CLIENT_ID }}:${{ secrets.GREENNODE_CLIENT_SECRET }}" \
+            -d "grant_type=client_credentials" \
+            -H "Content-Type: application/x-www-form-urlencoded")
+          TOKEN=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Get CR credentials
+        id: cr
+        run: |
+          CREDS=$(curl -s "https://agentbase.api.vngcloud.vn/cr/api/v1/registry-credential" \
+            -H "Authorization: Bearer ${{ steps.iam.outputs.token }}")
+          CR_USER=$(echo "$CREDS" | python3 -c "import sys,json; print(json.load(sys.stdin)['username'])")
+          CR_SECRET=$(echo "$CREDS" | python3 -c "import sys,json; print(json.load(sys.stdin)['secret'])")
+          echo "::add-mask::$CR_SECRET"
+          echo "username=$CR_USER" >> $GITHUB_OUTPUT
+          echo "secret=$CR_SECRET" >> $GITHUB_OUTPUT
+
+      - name: Login to Container Registry
+        run: |
+          echo "${{ steps.cr.outputs.secret }}" | docker login ${{ env.REGISTRY }} \
+            -u "${{ steps.cr.outputs.username }}" --password-stdin
+
+      - name: Build & Push image
+        id: build
+        run: |
+          TAG="v$(date +%Y%m%d%H%M%S)"
+          IMAGE="${{ env.REGISTRY }}/${{ env.REPO }}/${{ env.IMAGE_NAME }}:$TAG"
+          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Check if runtime exists
+        id: check_runtime
+        run: |
+          TOKEN="${{ steps.iam.outputs.token }}"
+          RESULT=$(curl -s "https://agentbase.api.vngcloud.vn/runtime/agent-runtimes?size=100" \
+            -H "Authorization: Bearer $TOKEN")
+          EXISTS=$(echo "$RESULT" | python3 -c "
+          import sys, json
+          data = json.load(sys.stdin)
+          items = data.get('listData', [])
+          match = [r for r in items if r.get('name') == '${{ env.RUNTIME_NAME }}']
+          print('true' if match else 'false')
+          " | head -1)
+          RUNTIME_ID=$(echo "$RESULT" | python3 -c "
+          import sys, json
+          data = json.load(sys.stdin)
+          items = data.get('listData', [])
+          match = [r for r in items if r.get('name') == '${{ env.RUNTIME_NAME }}']
+          print(match[0].get('id', '') if match else '')
+          ")
+          echo "exists=$EXISTS" >> $GITHUB_OUTPUT
+          echo "runtime_id=$RUNTIME_ID" >> $GITHUB_OUTPUT
+
+      - name: Create or Update runtime
+        run: |
+          TOKEN="${{ steps.iam.outputs.token }}"
+          IMAGE="${{ steps.build.outputs.image }}"
+
+          PAYLOAD=$(python3 -c "
+          import json
+          print(json.dumps({
+            'name': '${{ env.RUNTIME_NAME }}',
+            'description': 'Market Research & Industry Landscape Agent',
+            'imageUrl': '$IMAGE',
+            'imageAuth': {
+              'enabled': True,
+              'username': '${{ steps.cr.outputs.username }}',
+              'password': '${{ steps.cr.outputs.secret }}',
+            },
+            'flavorId': 'runtime-s2-general-2x4',
+            'command': [],
+            'args': [],
+            'environmentVariables': {
+              'MEMORY_ID': '${{ secrets.MEMORY_ID }}',
+              'MEMORY_STRATEGY_ID': '${{ secrets.MEMORY_STRATEGY_ID }}',
+              'LLM_API_KEY': '${{ secrets.LLM_API_KEY }}',
+              'LLM_BASE_URL': '${{ secrets.LLM_BASE_URL }}',
+              'LLM_MODEL': '${{ secrets.LLM_MODEL }}',
+              'TAVILY_API_KEY': '${{ secrets.TAVILY_API_KEY }}',
+            },
+            'autoscaling': {
+              'minReplicas': 1,
+              'maxReplicas': 1,
+              'cpuUtilization': 50,
+              'memoryUtilization': 50,
+            },
+          }))
+          ")
+
+          if [ "${{ steps.check_runtime.outputs.exists }}" = "true" ]; then
+            RUNTIME_ID="${{ steps.check_runtime.outputs.runtime_id }}"
+            echo "Updating existing runtime $RUNTIME_ID..."
+            curl -s -X PATCH "https://agentbase.api.vngcloud.vn/runtime/agent-runtimes/$RUNTIME_ID" \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" | python3 -c "import sys,json; d=json.load(sys.stdin); print('Updated:', d.get('id',''), d.get('status',''))"
+          else
+            echo "Creating new runtime..."
+            curl -s -X POST "https://agentbase.api.vngcloud.vn/runtime/agent-runtimes" \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" | python3 -c "import sys,json; d=json.load(sys.stdin); print('Created:', d.get('id',''), d.get('status',''))"
+          fi
+
+      - name: Done
+        run: |
+          echo "✅ Deployment triggered!"
+          echo "Image: ${{ steps.build.outputs.image }}"
+          echo "Console: https://aiplatform.console.vngcloud.vn/agent-runtime?tab=runtime"
