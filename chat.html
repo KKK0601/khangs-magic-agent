@@ -2923,7 +2923,7 @@ async function sendText(msg, _retryCount = 0) {
     const isTimeout = err.name === "AbortError" || /timeout|timed out/i.test(err.message);
     const isOffline = /failed to fetch|network/i.test(err.message);
     const errMsg = isOffline
-      ? "Không kết nối được tới proxy. Kiểm tra proxy.py đang chạy chưa?"
+      ? (IS_LOCAL ? "Không kết nối được tới proxy. Kiểm tra proxy.py đang chạy chưa?" : "Không kết nối được tới agent. Vui lòng thử lại sau.")
       : err.message;
     addMsg("agent", null, true, errMsg, isTimeout || (_retryCount < 2) ? text : null);
   }
