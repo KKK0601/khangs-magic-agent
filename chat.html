@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khang's Magic Agent — Market Research</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:     #DA291C;
+      --red2:    #b01e13;
+      --red3:    #8a1610;
+      --gold:    #FBE122;
+      --gold2:   #c9a800;
+      --bg:      transparent;
+      --s1:      rgba(18,4,7,0.82);
+      --s2:      rgba(28,8,12,0.78);
+      --s3:      rgba(42,14,18,0.75);
+      --border:  rgba(218,41,28,0.22);
+      --borderl: rgba(218,41,28,0.38);
+      --text:    #f5ece0;
+      --muted:   #9a7a7e;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ── MU Wallpaper background ── */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center 20%;
+      background-repeat: no-repeat;
+      filter: blur(3px) brightness(0.35) saturate(1.2);
+      transform: scale(1.04);
+      z-index: 0;
+    }
+
+    /* dark maroon vignette overlay on top of blurred bg */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 30%, rgba(10,2,4,.75) 100%),
+        linear-gradient(to bottom, rgba(10,2,4,.3) 0%, rgba(10,2,4,.55) 100%);
+      z-index: 0;
+    }
+
+    /* All real content sits above bg layers */
+    header, .main { position: relative; z-index: 1; }
+
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(135deg, rgba(180,20,10,0.92), rgba(120,10,6,0.92));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap {
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .mu-crest {
+      width: 40px; height: 40px; flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 15px; font-weight: 800;
+      color: #fff;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    header p {
+      font-size: 10px; color: rgba(255,255,255,.7);
+      margin-top: 1px; letter-spacing: .4px;
+    }
+
+    .hbadges { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+    .hbadge {
+      padding: 3px 9px; border-radius: 4px; font-size: 10px; font-weight: 700;
+      letter-spacing: .4px; text-transform: uppercase;
+    }
+    .hbadge.gold { background: var(--gold); color: #1a1a1a; }
+    .hbadge.wht  { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+
+    .sdot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 8px var(--gold);
+      margin-left: 4px;
+    }
+
+    /* ─── SPLIT LAYOUT ─── */
+    .main { flex: 1; display: flex; overflow: hidden; }
+
+    /* ─── LEFT: CHAT ─── */
+    .chat-col {
+      width: 400px; min-width: 300px;
+      display: flex; flex-direction: column;
+      border-right: 1px solid var(--borderl);
+      background: rgba(10,2,4,0.25);
+      flex-shrink: 0;
+    }
+
+    .chat-label {
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .chat-label::before {
+      content: ""; width: 3px; height: 10px;
+      background: var(--red); border-radius: 2px;
+    }
+
+    #chat {
+      flex: 1; overflow-y: auto;
+      padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    #chat::-webkit-scrollbar { width: 4px; }
+    #chat::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 2px; }
+
+    /* Welcome */
+    .welcome { text-align: center; padding: 20px 10px 4px; }
+    .wicon {
+      width: 60px; height: 60px; margin: 0 auto 12px;
+    }
+    .welcome h2 {
+      font-size: 16px; font-weight: 800; color: #fff;
+      text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px;
+    }
+    .welcome p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .welcome-divider {
+      width: 40px; height: 2px; background: var(--red);
+      margin: 10px auto;
+    }
+
+    .suggestions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+    .sug {
+      padding: 5px 10px;
+      background: var(--s2); border: 1px solid var(--borderl);
+      border-radius: 4px; font-size: 11px; color: #aaa;
+      cursor: pointer; transition: all .15s;
+    }
+    .sug:hover {
+      background: var(--red); color: #fff; border-color: var(--red);
+    }
+
+    /* Messages */
+    .msg { display: flex; gap: 8px; animation: fu .2s ease; }
+    @keyframes fu { from { opacity:0; transform:translateY(5px); } to { opacity:1; } }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .av {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+    .msg.agent .av { background: var(--red); }
+    .msg.user  .av { background: var(--s3); border: 1px solid var(--borderl); }
+
+    .bubble {
+      padding: 9px 13px; border-radius: 8px;
+      font-size: 13px; line-height: 1.65; white-space: pre-wrap; max-width: 300px;
+    }
+    .msg.agent .bubble {
+      background: rgba(28,8,12,0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-top-left-radius: 3px;
+    }
+    .msg.user .bubble {
+      background: var(--red);
+      border-top-right-radius: 3px;
+    }
+    .bubble strong { color: var(--gold); }
+    .msg.typing .bubble { color: var(--muted); font-style: italic; }
+    .dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 3px; }
+    .dots span {
+      width: 4px; height: 4px; background: var(--gold); border-radius: 50%;
+      animation: bk 1.2s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes bk { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+    footer {
+      background: var(--s1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .irow { display: flex; gap: 8px; align-items: flex-end; }
+    textarea {
+      flex: 1; background: var(--s2); border: 1px solid var(--borderl);
+      border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit;
+      padding: 9px 11px; resize: none; min-height: 38px; max-height: 110px;
+      line-height: 1.5; outline: none; transition: border-color .15s;
+    }
+    textarea:focus { border-color: var(--red); }
+    textarea::placeholder { color: var(--muted); }
+    #send {
+      width: 38px; height: 38px; background: var(--red);
+      border: none; border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background .15s;
+    }
+    #send:hover:not(:disabled) { background: var(--red2); }
+    #send:disabled { opacity: .3; cursor: not-allowed; }
+    #send svg { width: 16px; height: 16px; fill: white; }
+    .hint { font-size: 10px; color: #333; text-align: center; margin-top: 6px; }
+
+    /* ─── RIGHT: DASHBOARD ─── */
+    .dash-col { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .dash-header {
+      background: var(--s1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .dash-title {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dash-title::before {
+      content: ""; width: 3px; height: 10px;
+      background: var(--gold); border-radius: 2px;
+    }
+    .dash-controls { display: flex; gap: 4px; }
+    .ctrl-btn {
+      padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--s2); color: var(--muted);
+      cursor: pointer; transition: all .15s; text-transform: uppercase;
+    }
+    .ctrl-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+    .ctrl-btn:hover:not(.active) { border-color: var(--borderl); color: var(--text); }
+
+    .dash-body {
+      flex: 1; overflow-y: auto;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .dash-body::-webkit-scrollbar { width: 4px; }
+    .dash-body::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 2px; }
+
+    /* KPI row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .kpi {
+      background: var(--s2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      border-radius: 6px; padding: 10px 12px;
+    }
+    .kpi-label { font-size: 9px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .7px; }
+    .kpi-val   { font-size: 20px; font-weight: 800; color: #fff; }
+    .kpi-sub   { font-size: 10px; margin-top: 3px; }
+    .kpi-sub.up   { color: #4ade80; }
+    .kpi-sub.down { color: #f87171; }
+    .kpi-sub.neu  { color: var(--muted); }
+
+    /* Chart cards */
+    .card {
+      background: var(--s2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px;
+    }
+    .card-hdr {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .7px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card-title::before {
+      content: ""; width: 2px; height: 8px;
+      background: var(--gold); border-radius: 1px;
+    }
+    .chart-wrap { position: relative; width: 100%; }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .leg-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--muted); cursor: pointer;
+    }
+    .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Region / Range row */
+    .range-row {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 4px 0;
+    }
+    .range-btn {
+      padding: 4px 11px; border-radius: 4px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--s2); color: var(--muted);
+      cursor: pointer; transition: all .15s; text-transform: none; letter-spacing: .2px;
+    }
+    .range-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+    .range-btn:hover:not(.active) { border-color: var(--borderl); color: var(--text); }
+
+    /* Sector bars */
+    .sector-bar { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .sector-name { width: 72px; color: var(--muted); text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 5px; background: var(--s3); border-radius: 2px; overflow: hidden; }
+    .bar-fill   { height: 100%; border-radius: 2px; transition: width .4s; }
+    .sector-pct { width: 36px; color: #fff; font-weight: 700; text-align: right; font-size: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <!-- Man United Devil Crest SVG -->
+    <svg class="mu-crest" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#DA291C" stroke="#FBE122" stroke-width="3"/>
+      <text x="50" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#FBE122" font-family="serif">MU</text>
+      <text x="50" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="white" font-family="sans-serif" letter-spacing="1">UNITED</text>
+      <line x1="22" y1="70" x2="78" y2="70" stroke="#FBE122" stroke-width="1.5"/>
+      <text x="50" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.7)" font-family="sans-serif" letter-spacing="2">EST. 1878</text>
+    </svg>
+    <div>
+      <h1>Khang's Magic Agent</h1>
+      <p>Market Research · Industry Landscape · Market Share</p>
+    </div>
+  </div>
+  <div class="hbadges">
+    <div class="hbadge gold">Live</div>
+    <div class="hbadge wht">Web Search</div>
+    <div class="hbadge wht">Finance</div>
+    <div class="hbadge wht">Memory</div>
+    <div class="sdot" title="Online"></div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ── CHAT ── -->
+  <div class="chat-col">
+    <div class="chat-label">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Agent Chat
+    </div>
+    <div id="chat">
+      <div class="welcome" id="welcome">
+        <svg class="wicon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="48" fill="#DA291C" stroke="#FBE122" stroke-width="3"/>
+          <text x="50" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#FBE122" font-family="serif">MU</text>
+          <text x="50" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="white" font-family="sans-serif" letter-spacing="1">UNITED</text>
+          <line x1="22" y1="70" x2="78" y2="70" stroke="#FBE122" stroke-width="1.5"/>
+          <text x="50" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,.7)" font-family="sans-serif" letter-spacing="2">EST. 1878</text>
+        </svg>
+        <h2>Khang's Magic Agent</h2>
+        <div class="welcome-divider"></div>
+        <p>AI market research analyst — phân tích industry, market share và xu hướng đầu tư theo thời gian thực.</p>
+        <div class="suggestions">
+          <div class="sug" onclick="sendText(this.textContent)">⚽ Fintech SEA 2024</div>
+          <div class="sug" onclick="sendText(this.textContent)">🏆 Cloud market share global</div>
+          <div class="sug" onclick="sendText(this.textContent)">👹 Top AI startups funding</div>
+          <div class="sug" onclick="sendText(this.textContent)">🔴 Vietnam e-commerce landscape</div>
+          <div class="sug" onclick="sendText(this.textContent)">⚡ EV market players</div>
+          <div class="sug" onclick="sendText(this.textContent)">🧠 Recall previous research</div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="irow">
+        <textarea id="input" placeholder="Hỏi về thị trường, sector, market share..." rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button id="send" onclick="sendText()" title="Gửi">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="hint">Enter để gửi · Shift+Enter xuống dòng</div>
+    </footer>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="dash-col">
+    <div class="dash-header">
+      <div class="dash-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 8l1.5 3H17l-2.7 2 1 3L12 14.5 8.7 16l1-3L7 11h3.5z"/></svg>
+        Old Trafford · Market Dashboard
+      </div>
+      <div class="dash-controls">
+        <button class="ctrl-btn active" onclick="setRange(this,'5y')">5Y</button>
+        <button class="ctrl-btn" onclick="setRange(this,'3y')">3Y</button>
+        <button class="ctrl-btn" onclick="setRange(this,'1y')">1Y</button>
+      </div>
+    </div>
+
+    <div class="dash-body">
+
+      <!-- Region selector -->
+      <div class="range-row" id="region-row">
+        <button class="range-btn active" data-region="vietnam">🇻🇳 Vietnam</button>
+        <button class="range-btn" data-region="sea">⚽ SE Asia</button>
+        <button class="range-btn" data-region="apac">🏆 Asia-Pacific</button>
+        <button class="range-btn" data-region="europe">🔴 Europe</button>
+        <button class="range-btn" data-region="americas">😈 Americas</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Total Market
+          </div>
+          <div class="kpi-val" id="kpi-total">$109.4T</div>
+          <div class="kpi-sub up" id="kpi-total-sub">▲ +12.3% YoY</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            Top Sector
+          </div>
+          <div class="kpi-val" id="kpi-top">Tech</div>
+          <div class="kpi-sub neu" id="kpi-top-sub">$28.1T · 25.7%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M8 6l4-4 4 4"/><path d="M12 2v10.3"/><path d="M4.93 10.93A10 10 0 1 0 19.07 10.93"/></svg>
+            Fastest Growth
+          </div>
+          <div class="kpi-val" id="kpi-fast">AI/Cloud</div>
+          <div class="kpi-sub up" id="kpi-fast-sub">▲ +34.2% CAGR</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+            Sectors Tracked
+          </div>
+          <div class="kpi-val" id="kpi-4">7</div>
+          <div class="kpi-sub neu" id="kpi-4-sub">Global markets</div>
+        </div>
+      </div>
+
+      <!-- Main stacked chart -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg>
+            Total Market Value by Sector by Year (USD Trillion)
+          </div>
+        </div>
+        <div class="chart-wrap" style="height: 200px;">
+          <canvas id="stackChart" role="img" aria-label="Stacked bar chart: total market value by sector 2019-2024">Market value data 2019-2024.</canvas>
+        </div>
+        <div class="legend-row" id="stackLegend"></div>
+      </div>
+
+      <!-- Metrics 2×2 grid -->
+      <div class="two-col">
+        <div class="card"><div class="card-hdr"><div class="card-title" id="mc0t"></div></div><div class="chart-wrap" style="height:130px"><canvas id="mc0" role="img" aria-label="Metric chart 0"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><div class="card-title" id="mc1t"></div></div><div class="chart-wrap" style="height:130px"><canvas id="mc1" role="img" aria-label="Metric chart 1"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><div class="card-title" id="mc2t"></div></div><div class="chart-wrap" style="height:130px"><canvas id="mc2" role="img" aria-label="Metric chart 2"></canvas></div></div>
+        <div class="card"><div class="card-hdr"><div class="card-title" id="mc3t"></div></div><div class="chart-wrap" style="height:130px"><canvas id="mc3" role="img" aria-label="Metric chart 3"></canvas></div></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ════════════════════════════════════════════
+   INDUSTRY DATASETS
+════════════════════════════════════════════ */
+const YEARS        = [2020,2021,2022,2023,2024,2025,2026];
+const FORECAST_IDX = YEARS.indexOf(2026); // = 6  (first forecast year)
+const PAL          = ["#DA291C","#FBE122","#e8735a","#f0c040","#8a1610","#c8a97e","#5e2830"];
+
+const INDUSTRY_DB = {
+
+  /* ── Global Market ── */
+  global: {
+    label:"Global Market Overview",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"VN Market Cap",  val:d=>"$"+d.reduce((a,s)=>a+s.data[s.data.length-1],0).toFixed(0)+"B", sub:d=>{ const l=d[0].data.length-1,t=d.reduce((a,s)=>a+s.data[l],0),p=d.reduce((a,s)=>a+s.data[l-1],0),g=((t-p)/p*100).toFixed(1); return {txt:(g>0?"▲ +":"▼ ")+g+"% YoY",cls:g>0?"up":"down"}; } },
+          { id:"kpi-top",   label:"Top Sector",     val:d=>{ const l=d[0].data.length-1; return d.reduce((a,b)=>b.data[l]>a.data[l]?b:a).name; }, sub:d=>{ const l=d[0].data.length-1,tot=d.reduce((a,s)=>a+s.data[l],0),m=d.reduce((a,b)=>b.data[l]>a.data[l]?b:a); return {txt:"$"+m.data[l].toFixed(0)+"B · "+(m.data[l]/tot*100).toFixed(1)+"%",cls:"neu"}; } },
+          { id:"kpi-fast",  label:"Fastest Growth", val:d=>{ const l=d[0].data.length-1; return d.map(s=>({name:s.name,c:((s.data[l]/s.data[0])**(1/l)-1)*100})).reduce((a,b)=>b.c>a.c?b:a).name; }, sub:d=>{ const l=d[0].data.length-1,f=d.map(s=>({name:s.name,c:((s.data[l]/s.data[0])**(1/l)-1)*100})).reduce((a,b)=>b.c>a.c?b:a); return {txt:"▲ +"+f.c.toFixed(1)+"% CAGR",cls:"up"}; } },
+          { id:"kpi-4",     label:"Listed Cos",     val:()=>"1,750+", sub:()=>({txt:"HOSE + HNX + UPCoM",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Financials",  color:PAL[0], data:[38,44,42,46,50,54,58] },
+          { name:"Real Estate", color:PAL[1], data:[22,26,28,30,32,35,38] },
+          { name:"Consumer",    color:PAL[2], data:[14,16,15,17,19,21,23] },
+          { name:"Technology",  color:PAL[3], data:[8, 11,12,14,16,19,22] },
+          { name:"Energy",      color:PAL[4], data:[10,11,13,12,12,13,14] },
+          { name:"Industrials", color:PAL[5], data:[7,  8, 9,10,11,12,13] },
+          { name:"Other",       color:PAL[6], data:[8,  9,10,11,12,13,14] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Market Cap by Sector (USD Billion)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"VN Sector Weight 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Financials","Real Estate","Consumer","Technology","Energy","Industrials","Other"],
+            series:[{name:"Weight %",colors:PAL,data:[31.2,21.8,13.1,11.8,8.1,7.5,6.5]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"VN Sector YoY Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Financials", color:PAL[0],data:[10,15,-4,10,9,8,7]},
+              {name:"Real Estate",color:PAL[1],data:[18,18,7,7,7,9,9]},
+              {name:"Technology", color:PAL[3],data:[22,37,9,17,14,19,16]},
+              {name:"Consumer",   color:PAL[2],data:[8,14,-6,13,12,11,10]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"VN-Index Annual Return (%)", type:"bar", rangeAware:true,
+            series:[{name:"VN-Index",color:PAL[0],data:[14.9,35.7,-32.8,12.2,12.8,18.0,14.0]}],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Foreign Net Flow (USD B)", type:"bar", rangeAware:true,
+            series:[{name:"Net Flow $B",color:PAL[1],data:[0.4,-0.2,-0.8,-0.6,0.2,0.5,0.8]}],
+            yFmt:v=>(v>=0?"+":"")+v+"B", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"B" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SE Asia Mkt Cap", val:()=>"$2,760B",  sub:()=>({txt:"▲ +10.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Sector",      val:()=>"Financials",sub:()=>({txt:"$1,050B · 34.7%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",  val:()=>"Technology",sub:()=>({txt:"▲ +18.2% CAGR",cls:"up"}) },
+          { id:"kpi-4",     label:"Markets",         val:()=>"6",         sub:()=>({txt:"VN+TH+ID+SG+PH+MY",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Technology",  color:PAL[0], data:[240,310,340,400,480,560,650] },
+          { name:"Financials",  color:PAL[1], data:[680,780,820,880,960,1050,1140] },
+          { name:"Consumer",    color:PAL[3], data:[240,280,300,330,360,400,440] },
+          { name:"Energy",      color:PAL[4], data:[160,180,200,220,240,260,285] },
+          { name:"Industrials", color:PAL[5], data:[140,160,175,190,210,235,265] },
+          { name:"Real Estate", color:PAL[2], data:[220,250,270,290,320,350,390] },
+          { name:"Other",       color:PAL[6], data:[120,140,155,170,190,220,255] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Market Cap by Sector ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"SE Asia Sector Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Financials","Technology","Consumer","Real Estate","Energy","Industrials","Other"],
+            series:[{name:"Share %",colors:[PAL[1],PAL[0],PAL[3],PAL[2],PAL[4],PAL[5],PAL[6]],data:[34.7,18.6,13.2,11.6,8.6,7.8,7.3]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"SEA Sector Growth YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Technology",color:PAL[0],data:[33,33,9,18,22,18,17]},
+              {name:"Financials",color:PAL[1],data:[18,18,5,8,11,11,11]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"5Y Returns by Sector (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Financials","Industrials","Consumer","Real Estate","Energy","Other"],
+            series:[{name:"Return %",colors:PAL,data:[148,66,100,84,74,75,106]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Dividend Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Energy","Financials","Industrials","Real Estate","Consumer","Technology"],
+            series:[{name:"Yield %",colors:[PAL[4],PAL[1],PAL[5],PAL[2],PAL[3],PAL[0]],data:[4.2,3.1,2.8,3.6,2.2,1.1]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Mkt Cap",   val:()=>"$38.3T",  sub:()=>({txt:"▲ +11.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Sector",     val:()=>"Technology",sub:()=>({txt:"$11.6T · 30.2%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Technology",sub:()=>({txt:"▲ +17.4% CAGR",cls:"up"}) },
+          { id:"kpi-4",     label:"Markets",        val:()=>"8",         sub:()=>({txt:"SEA+CN+JP+KR+AU+IN",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Technology",      color:PAL[0], data:[5.2,7.1,6.4,8.2,9.8,11.6,13.8] },
+          { name:"Financials",      color:PAL[1], data:[4.8,5.6,5.9,6.4,7.1,7.9,8.8] },
+          { name:"Consumer",        color:PAL[3], data:[2.1,2.6,2.4,2.8,3.2,3.7,4.3] },
+          { name:"Energy",          color:PAL[4], data:[1.8,2.0,2.4,2.6,2.8,3.1,3.4] },
+          { name:"Industrials",     color:PAL[5], data:[1.6,1.9,2.0,2.3,2.6,3.0,3.4] },
+          { name:"Fin ex-banks",    color:PAL[2], data:[1.2,1.5,1.6,1.8,2.0,2.3,2.6] },
+          { name:"Other",           color:PAL[6], data:[1.4,1.7,1.9,2.1,2.4,2.8,3.2] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Asia-Pacific Market Cap by Sector ($T)", yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"T" },
+        metricCharts:[
+          { title:"APAC Sector Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Financials","Consumer","Energy","Industrials","Fin ex-banks","Other"],
+            series:[{name:"Share %",colors:PAL,data:[30.2,20.6,9.6,8.1,7.8,6.0,7.3]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"APAC Sector Growth YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Technology",color:PAL[0],data:[36,37,-10,28,20,18,19]},
+              {name:"Financials",color:PAL[1],data:[17,17,5,8,11,11,11]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"5Y Returns by Sector (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Consumer","Financials","Industrials","Energy","Fin ex-banks","Other"],
+            series:[{name:"Return %",colors:PAL,data:[123,76,65,88,72,92,100]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Dividend Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Energy","Financials","Industrials","Consumer","Technology"],
+            series:[{name:"Yield %",colors:[PAL[4],PAL[1],PAL[5],PAL[3],PAL[0]],data:[3.6,2.8,2.2,1.8,0.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Mkt Cap",     val:()=>"$11.8T",  sub:()=>({txt:"▲ +8.6% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Sector",     val:()=>"Technology",sub:()=>({txt:"$2.8T · 23.7%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Technology",sub:()=>({txt:"▲ +15.2% CAGR",cls:"up"}) },
+          { id:"kpi-4",     label:"Markets",        val:()=>"EU+UK",    sub:()=>({txt:"Pan-European",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Technology",  color:PAL[0], data:[1.4,1.9,1.7,2.1,2.4,2.8,3.2] },
+          { name:"Financials",  color:PAL[1], data:[1.6,1.9,1.8,2.0,2.3,2.5,2.8] },
+          { name:"Healthcare",  color:PAL[2], data:[1.3,1.5,1.6,1.7,1.8,2.0,2.2] },
+          { name:"Consumer",    color:PAL[3], data:[1.0,1.2,1.1,1.3,1.4,1.6,1.8] },
+          { name:"Energy",      color:PAL[4], data:[0.9,1.1,1.4,1.3,1.2,1.2,1.3] },
+          { name:"Industrials", color:PAL[5], data:[1.1,1.3,1.2,1.4,1.5,1.7,1.9] },
+          { name:"Other",       color:PAL[6], data:[0.9,1.0,1.0,1.1,1.2,1.4,1.6] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Market Cap by Sector ($T)", yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"T" },
+        metricCharts:[
+          { title:"EU Sector Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Financials","Healthcare","Industrials","Consumer","Energy","Other"],
+            series:[{name:"Share %",colors:[PAL[0],PAL[1],PAL[2],PAL[5],PAL[3],PAL[4],PAL[6]],data:[23.7,21.2,16.9,14.4,13.6,10.2,11.9]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Sector Growth YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Technology",color:PAL[0],data:[39,39,-13,24,17,16,16]},
+              {name:"Healthcare",color:PAL[2],data:[15,15,7,6,9,8,10]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"5Y Returns by Sector (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Industrials","Healthcare","Consumer","Financials","Energy","Other"],
+            series:[{name:"Return %",colors:PAL,data:[104,55,54,52,59,32,56]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Dividend Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Energy","Financials","Industrials","Healthcare","Consumer","Technology"],
+            series:[{name:"Yield %",colors:[PAL[4],PAL[1],PAL[5],PAL[2],PAL[3],PAL[0]],data:[4.8,3.2,2.6,2.4,2.0,1.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Mkt Cap",val:()=>"$52.9T",  sub:()=>({txt:"▲ +14.6% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Sector",      val:()=>"Technology",sub:()=>({txt:"$24.8T · 46.9%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",  val:()=>"Technology",sub:()=>({txt:"▲ +17.2% CAGR",cls:"up"}) },
+          { id:"kpi-4",     label:"Markets",         val:()=>"US+LatAm", sub:()=>({txt:"Pan-Americas",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Technology",  color:PAL[0], data:[11.2,14.8,12.8,16.2,20.4,24.8,30.2] },
+          { name:"Healthcare",  color:PAL[2], data:[4.8,5.6,5.9,6.2,6.8,7.5,8.3] },
+          { name:"Financials",  color:PAL[1], data:[4.2,5.1,5.4,5.8,6.4,7.0,7.8] },
+          { name:"Consumer",    color:PAL[3], data:[3.8,4.6,4.2,4.9,5.4,6.0,6.7] },
+          { name:"Energy",      color:PAL[4], data:[2.4,2.8,3.6,3.4,3.2,3.3,3.5] },
+          { name:"Industrials", color:PAL[5], data:[2.6,3.1,2.9,3.4,3.8,4.2,4.7] },
+          { name:"Other",       color:PAL[6], data:[2.4,2.9,2.8,3.1,3.4,3.8,4.2] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Market Cap by Sector ($T)", yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"T" },
+        metricCharts:[
+          { title:"Americas Sector Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Healthcare","Financials","Consumer","Industrials","Energy","Other"],
+            series:[{name:"Share %",colors:PAL,data:[46.9,14.2,13.2,11.3,7.9,6.2,7.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Americas Sector Growth YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Technology",color:PAL[0],data:[32,32,-14,27,26,22,22]},
+              {name:"Healthcare",color:PAL[2],data:[17,17,5,5,10,10,11]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"5Y Returns by Sector (%)", type:"bar", indexAxis:"y",
+            labels:["Technology","Consumer","Healthcare","Financials","Industrials","Energy","Other"],
+            series:[{name:"Return %",colors:PAL,data:[121,58,56,67,62,38,58]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Dividend Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Energy","Financials","Industrials","Healthcare","Consumer","Technology"],
+            series:[{name:"Yield %",colors:[PAL[4],PAL[1],PAL[5],PAL[2],PAL[3],PAL[0]],data:[3.6,2.2,1.8,1.6,1.4,0.7]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Banking ── */
+  banking: {
+    label:"Banking & Finance",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"System Assets",  val:()=>"~$850B",  sub:()=>({txt:"Total banking assets 2025E",cls:"neu"}) },
+          { id:"kpi-top",   label:"Avg NIM",        val:()=>"4.2%",    sub:()=>({txt:"▲ Net Interest Margin 2025E",cls:"up"}) },
+          { id:"kpi-fast",  label:"Credit Growth",  val:()=>"15.3%",   sub:()=>({txt:"▲ System target 2025",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg NPL",        val:()=>"1.8%",    sub:()=>({txt:"↗ Rising – watch closely",cls:"down"}) },
+        ],
+        series:[
+          { name:"VCB",color:PAL[0],data:[14,19,23,20,18,17,18] },
+          { name:"BID",color:PAL[1],data:[10,13,16,18,17,16,17] },
+          { name:"CTG",color:PAL[2],data:[ 8,14,17,16,15,15,16] },
+          { name:"ACB",color:PAL[3],data:[16,17,20,22,19,18,19] },
+          { name:"MBB",color:PAL[4],data:[18,22,25,23,20,19,20] },
+          { name:"TCB",color:PAL[5],data:[22,24,28,25,22,20,21] },
+          { name:"VPB",color:PAL[6],data:[20,18,23,26,24,22,23] },
+        ],
+        mainChart:{ type:"groupedBar", title:"Credit Growth by Bank by Year (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+        metricCharts:[
+          { title:"NPL Ratio by Bank (2025E %)", type:"bar", indexAxis:"y",
+            labels:["ACB","VCB","TCB","CTG","BID","MBB","VPB"],
+            series:[{name:"NPL %",colors:[PAL[3],PAL[0],PAL[5],PAL[2],PAL[1],PAL[4],PAL[6]],data:[0.9,1.2,1.4,1.3,1.5,1.6,4.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Net Interest Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["VPB","MBB","TCB","ACB","VCB","CTG","BID"],
+            series:[{name:"NIM %",colors:[PAL[6],PAL[4],PAL[5],PAL[3],PAL[0],PAL[2],PAL[1]],data:[7.5,4.8,4.1,3.8,3.4,3.0,2.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"CASA Ratio % (2025E)", type:"bar", indexAxis:"y",
+            labels:["MBB","VCB","TCB","ACB","CTG","BID","VPB"],
+            series:[{name:"CASA %",colors:[PAL[4],PAL[0],PAL[5],PAL[3],PAL[2],PAL[1],PAL[6]],data:[41,38,36,22,20,18,12]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Return on Equity % (2025E)", type:"bar", indexAxis:"y",
+            labels:["ACB","VCB","MBB","TCB","VPB","CTG","BID"],
+            series:[{name:"ROE %",colors:[PAL[3],PAL[0],PAL[4],PAL[5],PAL[6],PAL[2],PAL[1]],data:[26,25,24,22,20,18,17]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SE Asia Banking Assets", val:()=>"$5.4T",   sub:()=>({txt:"▲ +8.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Bank",               val:()=>"BCA",     sub:()=>({txt:"20.4% ROE 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",         val:()=>"Digital", sub:()=>({txt:"▲ +24% YoY",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg NPL",                val:()=>"2.0%",    sub:()=>({txt:"↘ Improving 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"DBS (SG)",         color:PAL[0], data:[12,13,14,15,16,17,18] },
+          { name:"BCA (ID)",         color:PAL[1], data:[14,15,15,16,16,17,17] },
+          { name:"Maybank (MY)",     color:PAL[2], data:[10,11,11,12,12,13,13] },
+          { name:"Bangkok Bank (TH)",color:PAL[3], data:[ 9, 9,10,10,11,11,12] },
+          { name:"BDO (PH)",         color:PAL[4], data:[ 8, 8, 9, 9,10,10,11] },
+          { name:"VCB (VN)",         color:PAL[5], data:[ 7, 8, 8, 9, 9,10,10] },
+          { name:"Others",           color:PAL[6], data:[40,36,33,29,26,22,19] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Banking Revenue Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"SE Asia Bank ROE % (2025E)", type:"bar", indexAxis:"y",
+            labels:["DBS","BCA","Maybank","Bangkok Bk","BDO","VCB"],
+            series:[{name:"ROE %",colors:PAL,data:[17.2,20.4,11.8,12.4,14.6,16.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"SE Asia Credit Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"DBS", color:PAL[0],data:[12,14,11,13,15,14,13]},
+              {name:"BCA", color:PAL[1],data:[16,18,14,16,18,16,15]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"NPL Ratio % (2025E)", type:"bar", indexAxis:"y",
+            labels:["DBS","BCA","Maybank","Bangkok Bk","BDO","VCB"],
+            series:[{name:"NPL %",colors:PAL,data:[1.1,2.4,1.8,3.2,2.6,1.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"NIM % (2025E)", type:"bar", indexAxis:"y",
+            labels:["DBS","BCA","Maybank","Bangkok Bk","BDO","VCB"],
+            series:[{name:"NIM %",colors:PAL,data:[1.8,4.6,2.2,3.4,3.8,3.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Banking Assets", val:()=>"~$55T",   sub:()=>({txt:"~$55T (China-led) 2025E",cls:"neu"}) },
+          { id:"kpi-top",   label:"Top Bank",            val:()=>"ICBC",    sub:()=>({txt:"20% revenue share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",      val:()=>"Digital", sub:()=>({txt:"▲ +18% YoY",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg NPL",             val:()=>"1.0%",    sub:()=>({txt:"Well controlled",cls:"up"}) },
+        ],
+        series:[
+          { name:"ICBC (CN)",       color:PAL[0], data:[18,19,19,20,20,21,21] },
+          { name:"JPM APAC",        color:PAL[1], data:[ 8, 9, 9,10,10,11,11] },
+          { name:"MUFG (JP)",       color:PAL[2], data:[10,10,11,11,11,12,12] },
+          { name:"ANZ (AU)",        color:PAL[3], data:[ 6, 7, 7, 7, 8, 8, 8] },
+          { name:"KB Financial(KR)",color:PAL[4], data:[ 5, 5, 6, 6, 6, 7, 7] },
+          { name:"DBS (SG)",        color:PAL[5], data:[ 4, 4, 5, 5, 5, 6, 6] },
+          { name:"Others",          color:PAL[6], data:[49,46,43,41,40,35,35] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Banking Revenue Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"APAC Bank ROE % (2025E)", type:"bar", indexAxis:"y",
+            labels:["ICBC","JPM APAC","MUFG","ANZ","KB Fin","DBS"],
+            series:[{name:"ROE %",colors:PAL,data:[12.4,18.2,8.6,11.4,9.8,17.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"APAC Credit Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"ICBC",color:PAL[0],data:[10,12,8,9,11,9,8]},
+              {name:"JPM", color:PAL[1],data:[14,16,12,14,16,14,13]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"NPL Ratio % (2025E)", type:"bar", indexAxis:"y",
+            labels:["ICBC","JPM APAC","MUFG","ANZ","KB Fin","DBS"],
+            series:[{name:"NPL %",colors:PAL,data:[1.6,0.8,0.6,0.9,0.7,1.1]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"NIM % (2025E)", type:"bar", indexAxis:"y",
+            labels:["ICBC","JPM APAC","MUFG","ANZ","KB Fin","DBS"],
+            series:[{name:"NIM %",colors:PAL,data:[2.1,2.8,0.8,1.9,1.6,1.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Banking Assets", val:()=>"€32T",    sub:()=>({txt:"▲ +5.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Bank",          val:()=>"HSBC",    sub:()=>({txt:"14% revenue share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",    val:()=>"ING",     sub:()=>({txt:"▲ +12.8% ROE",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg NPL",           val:()=>"1.9%",    sub:()=>({txt:"Stable 2025E",cls:"neu"}) },
+        ],
+        series:[
+          { name:"HSBC",         color:PAL[0], data:[12,12,13,13,14,14,15] },
+          { name:"BNP Paribas",  color:PAL[1], data:[11,11,12,12,13,13,14] },
+          { name:"Santander",    color:PAL[2], data:[ 9, 9,10,10,11,11,12] },
+          { name:"Deutsche Bank",color:PAL[3], data:[ 8, 8, 8, 9, 9, 9,10] },
+          { name:"Barclays",     color:PAL[4], data:[ 7, 8, 8, 8, 9, 9,10] },
+          { name:"ING",          color:PAL[5], data:[ 6, 6, 7, 7, 7, 8, 8] },
+          { name:"Others",       color:PAL[6], data:[47,46,42,41,37,36,31] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Banking Revenue Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"EU Bank ROE % (2025E)", type:"bar", indexAxis:"y",
+            labels:["HSBC","BNP","Santander","Deutsche","Barclays","ING"],
+            series:[{name:"ROE %",colors:PAL,data:[13.2,9.8,11.4,7.2,10.6,12.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Credit Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"HSBC",color:PAL[0],data:[6,8,5,7,8,7,6]},
+              {name:"BNP", color:PAL[1],data:[5,7,4,6,7,6,5]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"NPL Ratio % (2025E)", type:"bar", indexAxis:"y",
+            labels:["HSBC","BNP","Santander","Deutsche","Barclays","ING"],
+            series:[{name:"NPL %",colors:PAL,data:[1.4,2.1,3.4,1.8,1.6,1.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"NIM % (2025E)", type:"bar", indexAxis:"y",
+            labels:["HSBC","BNP","Santander","Deutsche","Barclays","ING"],
+            series:[{name:"NIM %",colors:PAL,data:[1.6,1.2,2.8,1.4,1.8,1.6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Banking Assets", val:()=>"$22T",      sub:()=>({txt:"▲ +6.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Bank",                val:()=>"JPMorgan",  sub:()=>({txt:"19% revenue share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Best ROE",                val:()=>"JPMorgan",  sub:()=>({txt:"17.4% ROE 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg NPL",                 val:()=>"0.7%",      sub:()=>({txt:"Low & stable",cls:"up"}) },
+        ],
+        series:[
+          { name:"JPMorgan",     color:PAL[0], data:[16,17,17,18,18,19,20] },
+          { name:"BofA",         color:PAL[1], data:[13,13,14,14,15,15,16] },
+          { name:"Wells Fargo",  color:PAL[2], data:[11,11,12,12,12,13,13] },
+          { name:"Citigroup",    color:PAL[3], data:[ 9,10,10,10,11,11,12] },
+          { name:"Goldman Sachs",color:PAL[4], data:[ 7, 8, 8, 8, 9, 9,10] },
+          { name:"Morgan Stanley",color:PAL[5],data:[ 6, 7, 7, 7, 8, 8, 9] },
+          { name:"Others",       color:PAL[6], data:[38,34,32,31,27,25,20] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Banking Revenue Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"Americas Bank ROE % (2025E)", type:"bar", indexAxis:"y",
+            labels:["JPM","BofA","Wells","Citi","Goldman","MS"],
+            series:[{name:"ROE %",colors:PAL,data:[17.4,11.2,11.8,7.4,14.2,15.6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Americas Credit Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"JPM", color:PAL[0],data:[12,14,10,12,14,12,11]},
+              {name:"BofA",color:PAL[1],data:[ 8,10, 7, 9,11,10, 9]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"NPL Ratio % (2025E)", type:"bar", indexAxis:"y",
+            labels:["JPM","BofA","Wells","Citi","Goldman","MS"],
+            series:[{name:"NPL %",colors:PAL,data:[0.6,0.8,0.9,1.1,0.4,0.3]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"NIM % (2025E)", type:"bar", indexAxis:"y",
+            labels:["JPM","BofA","Wells","Citi","Goldman","MS"],
+            series:[{name:"NIM %",colors:PAL,data:[2.7,2.2,2.9,2.1,1.8,1.6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Retail ── */
+  retail: {
+    label:"Retail Sector",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Market Size",    val:()=>"$156B",  sub:()=>({txt:"▲ +9.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",         val:()=>"Masan",  sub:()=>({txt:"WinMart · ~3,700 stores",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"E-comm", sub:()=>({txt:"▲ +28% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Modern Trade",   val:()=>"23.5%",  sub:()=>({txt:"of total retail 2025E",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Masan/WCM",  color:PAL[0], data:[8.2, 9.8,11.4,13.2,15.6,17.4,19.5] },
+          { name:"Central",    color:PAL[1], data:[7.1, 8.0, 9.2,10.8,12.4,13.8,15.2] },
+          { name:"MWG",        color:PAL[2], data:[9.4,10.2,11.8,12.4,13.1,14.2,15.5] },
+          { name:"Co.opmart",  color:PAL[3], data:[6.8, 7.2, 8.0, 8.6, 9.2, 9.8,10.5] },
+          { name:"FPT Retail", color:PAL[4], data:[1.8, 2.4, 3.2, 4.1, 5.0, 5.8, 6.7] },
+          { name:"E-commerce", color:PAL[5], data:[4.2, 6.8,10.4,14.8,19.2,24.6,31.4] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Retail Revenue by Player (USD Billion)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"2025E Revenue Share (%)", type:"bar", indexAxis:"y",
+            labels:["MWG","Masan/WCM","E-commerce","Central","Co.opmart","FPT Retail","Others"],
+            series:[{name:"Share %",colors:[PAL[2],PAL[0],PAL[5],PAL[1],PAL[3],PAL[4],PAL[6]],data:[17.6,15.4,11.8,12.2,9.6,6.4,27.0]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Same-Store Sales Growth % (2025E)", type:"bar", indexAxis:"y",
+            labels:["E-commerce","FPT Retail","Masan/WCM","Central","Co.opmart","MWG"],
+            series:[{name:"SSSG %",colors:[PAL[5],PAL[4],PAL[0],PAL[1],PAL[3],PAL[2]],data:[28,12,8,6,2,4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Gross Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Masan/WCM","Central","Co.opmart","FPT Retail","MWG"],
+            series:[{name:"GM %",colors:[PAL[0],PAL[1],PAL[3],PAL[4],PAL[2]],data:[24,22,20,18,16]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Online Penetration & Modern Trade %", type:"line", rangeAware:true,
+            series:[
+              {name:"Modern trade %", color:PAL[0], data:[16.0,17.5,19.0,20.5,22.0,23.5,25.2]},
+              {name:"E-comm share %", color:PAL[5], data:[ 3.0, 4.9, 7.5,10.3,13.4,17.0,21.2]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SE Asia Market",  val:()=>"$620B",  sub:()=>({txt:"▲ +12.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",          val:()=>"Shopee", sub:()=>({txt:"40% market share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"E-commerce",      val:()=>"38%",    sub:()=>({txt:"e-commerce share 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Mobile Commerce", val:()=>"74%",    sub:()=>({txt:"avg mobile GMV 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Shopee",       color:PAL[0], data:[15,22,28,32,36,40,44] },
+          { name:"Lazada",       color:PAL[1], data:[12,14,14,13,12,11,10] },
+          { name:"Tokopedia",    color:PAL[2], data:[ 8,10,11,12,12,13,13] },
+          { name:"Central Group",color:PAL[3], data:[ 8, 9, 9,10,10,11,11] },
+          { name:"SM Retail",    color:PAL[4], data:[ 6, 7, 7, 8, 8, 9, 9] },
+          { name:"Others",       color:PAL[6], data:[51,38,31,25,22,16,13] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Retail Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"SE Asia E-comm Penetration 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Indonesia","Thailand","Malaysia","Philippines","Vietnam","Singapore"],
+            series:[{name:"Penetration %",colors:PAL,data:[54,38,48,32,35,62]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"E-commerce Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Shopee",color:PAL[0],data:[47,27,15,13,11,10,9]},
+              {name:"Lazada",color:PAL[1],data:[17, 0,-7,-8,-8,-8,-7]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Avg Order Value 2025E ($)", type:"bar", indexAxis:"y",
+            labels:["Indonesia","Thailand","Malaysia","Philippines","Vietnam","Singapore"],
+            series:[{name:"AOV $",colors:PAL,data:[22,38,44,18,24,68]}],
+            xFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v },
+          { title:"Mobile Commerce % 2025E", type:"bar", indexAxis:"y",
+            labels:["Indonesia","Thailand","Malaysia","Philippines","Vietnam","Singapore"],
+            series:[{name:"Mobile %",colors:PAL,data:[72,68,74,78,80,65]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Market",    val:()=>"$8.2T",   sub:()=>({txt:"▲ +9.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",         val:()=>"Alibaba", sub:()=>({txt:"23% market share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Online Share",   val:()=>"45%",     sub:()=>({txt:"e-commerce 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Mobile GMV",     val:()=>"74%",     sub:()=>({txt:"Alibaba mobile 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Alibaba/Taobao",color:PAL[0], data:[22,24,25,25,24,23,22] },
+          { name:"JD.com",        color:PAL[1], data:[16,17,17,17,17,16,16] },
+          { name:"Amazon APAC",   color:PAL[2], data:[ 8, 9,10,11,12,13,14] },
+          { name:"Rakuten (JP)",  color:PAL[3], data:[ 5, 5, 5, 5, 5, 5, 5] },
+          { name:"Coupang (KR)",  color:PAL[4], data:[ 3, 4, 4, 5, 5, 6, 6] },
+          { name:"Flipkart (IN)", color:PAL[5], data:[ 3, 4, 4, 5, 5, 6, 7] },
+          { name:"Others",        color:PAL[6], data:[43,37,35,32,32,31,30] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Retail Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"APAC E-comm Penetration 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["China","S.Korea","Japan","India","Australia","SEA"],
+            series:[{name:"Penetration %",colors:PAL,data:[52,42,28,14,16,35]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Revenue YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Alibaba",color:PAL[0],data:[8,19,2,2,8,4,4]},
+              {name:"JD.com", color:PAL[1],data:[26,28,24,10,4,6,5]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Gross Margin % 2025E", type:"bar", indexAxis:"y",
+            labels:["Alibaba","JD","Amazon","Rakuten","Coupang","Flipkart"],
+            series:[{name:"GM %",colors:PAL,data:[42,7,22,32,18,14]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Mobile GMV % 2025E", type:"bar", indexAxis:"y",
+            labels:["Alibaba","JD","Amazon","Rakuten","Coupang","Flipkart"],
+            series:[{name:"Mobile %",colors:PAL,data:[74,78,58,62,88,84]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Market",      val:()=>"€5.8T",   sub:()=>({txt:"▲ +6.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",         val:()=>"Amazon",  sub:()=>({txt:"28% online share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Online Share",   val:()=>"28%",     sub:()=>({txt:"e-commerce 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Best Margin",    val:()=>"Inditex", sub:()=>({txt:"57% gross margin",cls:"up"}) },
+        ],
+        series:[
+          { name:"Amazon EU",    color:PAL[0], data:[18,21,22,24,26,28,30] },
+          { name:"Zalando",      color:PAL[1], data:[ 4, 5, 6, 6, 7, 7, 8] },
+          { name:"IKEA",         color:PAL[2], data:[ 5, 5, 5, 6, 6, 6, 6] },
+          { name:"H&M",          color:PAL[3], data:[ 3, 3, 3, 4, 4, 4, 4] },
+          { name:"Carrefour",    color:PAL[4], data:[ 5, 5, 5, 5, 5, 5, 5] },
+          { name:"Inditex(Zara)",color:PAL[5], data:[ 4, 4, 4, 5, 5, 5, 5] },
+          { name:"Others",       color:PAL[6], data:[61,57,55,50,47,45,42] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Retail Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"EU E-comm Penetration 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["UK","Netherlands","Germany","France","Sweden","Spain"],
+            series:[{name:"Penetration %",colors:PAL,data:[38,34,22,24,28,20]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Revenue YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Amazon EU",color:PAL[0],data:[22,15,9,8,10,8,7]},
+              {name:"Zalando",  color:PAL[1],data:[30,28,0,-7,4,6,5]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Gross Margin % 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Zalando","IKEA","H&M","Carrefour","Inditex"],
+            series:[{name:"GM %",colors:PAL,data:[22,38,42,54,26,57]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Same-Store Sales Growth % 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Zalando","IKEA","H&M","Carrefour","Inditex"],
+            series:[{name:"SSSG %",colors:PAL,data:[9,4,3,4,2,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Market", val:()=>"$7.4T",   sub:()=>({txt:"▲ +7.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",          val:()=>"Amazon",  sub:()=>({txt:"40% online share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Online Share",    val:()=>"32%",     sub:()=>({txt:"e-commerce 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Fastest Growth",  val:()=>"MercadoL",sub:()=>({txt:"▲ +24% SSSG 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Amazon US",    color:PAL[0], data:[38,40,40,40,40,40,39] },
+          { name:"Walmart",      color:PAL[1], data:[14,14,14,14,14,14,14] },
+          { name:"Costco",       color:PAL[2], data:[ 4, 4, 5, 5, 5, 5, 5] },
+          { name:"Target",       color:PAL[3], data:[ 3, 3, 3, 3, 3, 3, 3] },
+          { name:"eBay",         color:PAL[4], data:[ 4, 4, 4, 3, 3, 3, 3] },
+          { name:"MercadoLibre", color:PAL[5], data:[ 3, 4, 4, 5, 5, 6, 6] },
+          { name:"Others",       color:PAL[6], data:[34,31,30,30,30,29,30] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Retail Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"E-comm Penetration 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["USA","Canada","Mexico","Brazil","Argentina","Colombia"],
+            series:[{name:"Penetration %",colors:PAL,data:[32,14,12,18,10,8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Revenue YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Amazon",color:PAL[0],data:[22,22,9,11,11,9,8]},
+              {name:"Walmart",color:PAL[1],data:[ 7, 7,7, 6, 5,4,4]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Gross Margin % 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Walmart","Costco","Target","eBay","MercadoL"],
+            series:[{name:"GM %",colors:PAL,data:[22,24,12,28,76,44]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Same-Store Sales Growth % 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Walmart","Costco","Target","eBay","MercadoL"],
+            series:[{name:"SSSG %",colors:PAL,data:[9,4,6,1,-2,24]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── F&B ── */
+  fnb: {
+    label:"F&B Sector",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"F&B Market",     val:()=>"$53.5B", sub:()=>({txt:"▲ +14.0% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",    val:()=>"Food Mfg",sub:()=>({txt:"~38.9% of F&B market",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Delivery",sub:()=>({txt:"▲ +37% YoY 2024",cls:"up"}) },
+          { id:"kpi-4",     label:"Coffee Chains",  val:()=>"1,800+", sub:()=>({txt:"Outlets nationwide 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Food Mfg",      color:PAL[0], data:[12.4,14.2,16.1,18.3,20.8,23.2,25.8] },
+          { name:"Beverages",     color:PAL[1], data:[ 8.2, 9.1,10.5,11.8,13.2,14.8,16.5] },
+          { name:"Restaurants",   color:PAL[2], data:[ 5.8, 6.4, 8.2, 9.6,11.0,12.6,14.3] },
+          { name:"Coffee Chains", color:PAL[3], data:[ 0.8, 1.2, 1.8, 2.6, 3.4, 4.1, 4.9] },
+          { name:"Food Delivery", color:PAL[4], data:[ 0.5, 1.0, 2.2, 3.8, 5.2, 7.1, 9.4] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam F&B Market by Segment (USD Billion)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"Beer Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Sabeco","Heineken","Habeco","Tiger","Others"],
+            series:[{name:"Share %",colors:[PAL[0],PAL[1],PAL[2],PAL[3],PAL[6]],data:[36,33,18,8,5]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Coffee Chain Outlets 2025E", type:"bar", indexAxis:"y",
+            labels:["Highlands","Trung Nguyên","The Coffee House","Phúc Long","Starbucks"],
+            series:[{name:"Outlets",colors:[PAL[0],PAL[2],PAL[1],PAL[3],PAL[4]],data:[700,500,150,140,85]}],
+            xFmt:v=>v, ttFmt:(s,v)=>s+": "+v+" outlets" },
+          { title:"Food Delivery: % of F&B Revenue", type:"line", rangeAware:true,
+            series:[
+              {name:"Delivery penetration %",color:PAL[4],data:[ 3, 7,13,20,28,34,40]},
+              {name:"GrabFood share %",       color:PAL[0],data:[55,52,48,44,40,37,34]},
+              {name:"ShopeeFood share %",     color:PAL[1],data:[ 5,15,25,30,32,35,38]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Gross Margin by Sub-Segment (2025E %)", type:"bar", indexAxis:"y",
+            labels:["Coffee Chains","Beverages","Casual Dining","Food Mfg","QSR"],
+            series:[{name:"GM %",colors:[PAL[3],PAL[1],PAL[2],PAL[0],PAL[5]],data:[62,52,45,38,32]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SE Asia F&B",    val:()=>"$450B",   sub:()=>({txt:"▲ +13.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",    val:()=>"Food Mfg",sub:()=>({txt:"~34% of SE Asia F&B",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Delivery",sub:()=>({txt:"▲ +28% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Coffee Outlets", val:()=>"1,800+",  sub:()=>({txt:"Regional coffee chains",cls:"up"}) },
+        ],
+        series:[
+          { name:"Food Mfg",       color:PAL[0], data:[ 82, 96,110,122,136,153,172] },
+          { name:"Beverages",      color:PAL[1], data:[ 55, 64, 72, 80, 88, 98,110] },
+          { name:"Restaurants/QSR",color:PAL[2], data:[ 36, 42, 50, 56, 64, 72, 82] },
+          { name:"Coffee Chains",  color:PAL[3], data:[  5,  8, 11, 14, 18, 24, 32] },
+          { name:"Food Delivery",  color:PAL[4], data:[  4, 12, 22, 36, 50, 64, 82] },
+          { name:"Packaged Food",  color:PAL[5], data:[ 46, 52, 58, 64, 72, 80, 90] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia F&B Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"Top Brands Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Jollibee","Grab Food","CP Foods","Thai Bev","Vinamilk","Others"],
+            series:[{name:"Share %",colors:PAL,data:[12,18,14,10,8,38]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"F&B Revenue Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Food Delivery",color:PAL[4],data:[80,120,80,40,30,25,20]},
+              {name:"Food Mfg",     color:PAL[0],data:[12, 14, 14, 13,11,13,12]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Gross Margin by Segment 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Coffee Chains","Beverages","Restaurants","Food Mfg","Delivery","Packaged"],
+            series:[{name:"GM %",colors:PAL,data:[58,46,42,34,22,38]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Food Delivery Penetration (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"SEA avg",  color:PAL[0],data:[ 2, 6,12,20,28,36,46]},
+              {name:"Singapore",color:PAL[1],data:[ 8,18,28,36,42,48,54]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC F&B",      val:()=>"$834B",   sub:()=>({txt:"▲ +10.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",   val:()=>"Food Mfg",sub:()=>({txt:"$270B · 32%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"Delivery",sub:()=>({txt:"▲ +32% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"QSR Outlets",   val:()=>"48K+",    sub:()=>({txt:"KFC/McD outlets APAC",cls:"up"}) },
+        ],
+        series:[
+          { name:"Food Mfg",      color:PAL[0], data:[180,198,210,228,248,270,295] },
+          { name:"Beverages",     color:PAL[1], data:[ 95,108,118,130,142,156,172] },
+          { name:"QSR/Fast Food", color:PAL[2], data:[ 62, 72, 78, 88, 98,110,124] },
+          { name:"Coffee Chains", color:PAL[3], data:[ 18, 24, 30, 38, 48, 60, 76] },
+          { name:"Food Delivery", color:PAL[4], data:[ 12, 22, 40, 64, 88,116,150] },
+          { name:"Packaged Food", color:PAL[5], data:[ 82, 90, 98,108,118,130,144] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC F&B Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"Top Brands Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["McDonald's","Starbucks","KFC","Yum China","Luckin Coffee","Others"],
+            series:[{name:"Share %",colors:PAL,data:[14,10,12,8,6,50]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"F&B Revenue Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Food Delivery",color:PAL[4],data:[62,74,65,45,35,28,22]},
+              {name:"QSR",          color:PAL[2],data:[16,14,8,13,11,12,13]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Gross Margin by Segment 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Coffee Chains","Beverages","QSR","Food Mfg","Delivery","Packaged"],
+            series:[{name:"GM %",colors:PAL,data:[60,44,38,32,18,40]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Food Delivery Penetration (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"APAC avg",color:PAL[0],data:[ 3, 8,16,26,36,44,52]},
+              {name:"China",   color:PAL[1],data:[ 8,18,32,48,58,66,72]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU F&B",        val:()=>"€1.1T",   sub:()=>({txt:"▲ +5.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",   val:()=>"Food Mfg",sub:()=>({txt:"$278B · 25%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"Delivery",sub:()=>({txt:"▲ +18% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Key Players",   val:()=>"Nestlé",  sub:()=>({txt:"Nestlé/Unilever dominant",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Food Mfg",      color:PAL[0], data:[220,228,240,252,265,278,292] },
+          { name:"Beverages",     color:PAL[1], data:[110,114,122,128,136,144,152] },
+          { name:"Restaurants",   color:PAL[2], data:[ 95, 85, 90, 98,108,116,124] },
+          { name:"QSR",           color:PAL[3], data:[ 42, 38, 42, 48, 54, 60, 66] },
+          { name:"Food Delivery", color:PAL[4], data:[  8, 14, 24, 34, 42, 50, 58] },
+          { name:"Packaged Food", color:PAL[5], data:[130,136,144,152,162,172,183] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European F&B Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"Top Brands Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Nestlé","Unilever","AB InBev","Danone","McDonald's","Others"],
+            series:[{name:"Share %",colors:PAL,data:[16,12,10,8,6,48]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"F&B Revenue Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Food Delivery",color:PAL[4],data:[40,70,60,28,18,18,14]},
+              {name:"Food Mfg",     color:PAL[0],data:[ 4, 4, 5,  5,  5,  5,  5]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Gross Margin by Segment 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Coffee Chains","Beverages","Restaurants","Food Mfg","QSR","Packaged"],
+            series:[{name:"GM %",colors:PAL,data:[56,42,40,30,22,38]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Food Delivery Penetration (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"EU avg",color:PAL[0],data:[ 1, 3, 7,12,16,20,24]},
+              {name:"UK",    color:PAL[1],data:[ 4, 8,14,20,26,30,34]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas F&B",  val:()=>"$1.29T",  sub:()=>({txt:"▲ +6.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",   val:()=>"Food Mfg",sub:()=>({txt:"$460B · 36%",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"Delivery",sub:()=>({txt:"▲ +26% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"QSR Outlets",   val:()=>"~40K",    sub:()=>({txt:"McDonald's US outlets",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Food Mfg",      color:PAL[0], data:[380,392,408,424,442,460,480] },
+          { name:"Beverages",     color:PAL[1], data:[180,186,194,202,212,222,234] },
+          { name:"QSR",           color:PAL[2], data:[142,138,148,162,178,194,212] },
+          { name:"Restaurants",   color:PAL[3], data:[160,128,144,162,178,192,208] },
+          { name:"Food Delivery", color:PAL[4], data:[ 18, 32, 56, 82,108,136,168] },
+          { name:"Packaged Food", color:PAL[5], data:[210,218,228,238,250,262,276] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas F&B Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"Top Brands Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["McDonald's","Starbucks","Yum! Brands","Kraft Heinz","PepsiCo","Others"],
+            series:[{name:"Share %",colors:PAL,data:[10,7,8,6,8,61]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"F&B Revenue Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Food Delivery",color:PAL[4],data:[56,64,62,38,28,24,20]},
+              {name:"QSR",          color:PAL[2],data:[ 8, -2, 7, 9, 10, 9,  9]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Gross Margin by Segment 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Coffee Chains","Beverages","QSR","Food Mfg","Delivery","Packaged"],
+            series:[{name:"GM %",colors:PAL,data:[58,44,40,28,16,36]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Food Delivery Penetration (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Americas avg",color:PAL[0],data:[ 2, 5,10,16,22,28,34]},
+              {name:"USA",         color:PAL[1],data:[ 3, 7,12,18,24,30,36]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Real Estate ── */
+  realestate: {
+    label:"Real Estate Market",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Market Value",   val:()=>"~$95B",  sub:()=>({txt:"Residential transactions 2025E",cls:"neu"}) },
+          { id:"kpi-top",   label:"Top City",       val:()=>"HCMC",   sub:()=>({txt:"$4,800/sqm avg apt 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Industrial",sub:()=>({txt:"▲ +14.3% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Ind. Yield",     val:()=>"6.8%",   sub:()=>({txt:"Industrial rental yield",cls:"up"}) },
+        ],
+        series:[
+          { name:"Residential",   color:PAL[0], data:[24,28,26,22,20,22,26] },
+          { name:"Commercial",    color:PAL[1], data:[ 4, 5, 4, 4, 4, 5, 5] },
+          { name:"Industrial RE", color:PAL[2], data:[ 3, 4, 5, 6, 7, 8, 9] },
+          { name:"Office",        color:PAL[3], data:[ 2, 2, 2, 2, 3, 3, 4] },
+          { name:"Retail/Mall",   color:PAL[4], data:[ 1, 2, 2, 2, 2, 3, 3] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Real Estate Market by Segment ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"ASP by Segment — 2025E (USD/sqm)", type:"bar", indexAxis:"y",
+            labels:["HCMC High-end","Hanoi High-end","HCMC Mid","Hanoi Mid","Da Nang","Industrial","Office-A"],
+            series:[{name:"USD/sqm",colors:PAL,data:[8500,6800,3500,2800,2600,150,52]}],
+            xFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+          { title:"Absorption Rate % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Binh Duong","Long An","Hanoi","HCMC","Da Nang"],
+            series:[{name:"Abs %",colors:[PAL[3],PAL[4],PAL[1],PAL[0],PAL[2]],data:[65,55,45,38,22]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"New Condo Supply — Trend (k units)", type:"line", rangeAware:true,
+            series:[
+              {name:"Hanoi",  color:PAL[1], data:[12, 8, 9,14,18,22,26]},
+              {name:"HCMC",   color:PAL[0], data:[ 8, 4, 3, 5, 7, 9,12]},
+              {name:"Others", color:PAL[2], data:[10, 8, 7, 9,12,14,17]},
+            ],
+            yFmt:v=>v+"k", ttFmt:(s,v)=>s+": "+v+"k units" },
+          { title:"Rental Yield % by Segment (2025E)", type:"bar", indexAxis:"y",
+            labels:["Industrial","Office-A","Hotel/Resort","Retail-A","Residential"],
+            series:[{name:"Yield %",colors:[PAL[3],PAL[4],PAL[5],PAL[1],PAL[0]],data:[6.8,5.8,5.4,4.2,3.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SEA RE Market", val:()=>"$680B",    sub:()=>({txt:"▲ +7.9% YoY SEA avg",cls:"up"}) },
+          { id:"kpi-top",   label:"Priciest City", val:()=>"Singapore",sub:()=>({txt:"$19,200/sqm 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"HCMC",     sub:()=>({txt:"▲ +4.3% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg Yield",     val:()=>"4.2%",     sub:()=>({txt:"SEA residential yield",cls:"up"}) },
+        ],
+        series:[
+          { name:"Singapore", color:PAL[0], data:[14000,14500,15200,16400,17800,19200,20500] },
+          { name:"Bangkok",   color:PAL[1], data:[ 3200, 3400, 3600, 3900, 4200, 4500, 4800] },
+          { name:"HCMC",      color:PAL[2], data:[ 2800, 3100, 3800, 4200, 4600, 4800, 5200] },
+          { name:"KL",        color:PAL[3], data:[ 2200, 2300, 2400, 2600, 2800, 3000, 3200] },
+          { name:"Jakarta",   color:PAL[4], data:[ 1800, 1900, 2000, 2200, 2400, 2600, 2800] },
+          { name:"Manila",    color:PAL[5], data:[ 2400, 2600, 2800, 3100, 3400, 3700, 4000] },
+        ],
+        mainChart:{ type:"groupedBar", title:"SE Asia Apartment Prices (USD/sqm)", yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+        metricCharts:[
+          { title:"Price per sqm 2025E (USD)", type:"bar", indexAxis:"y",
+            labels:["Singapore","Bangkok","HCMC","KL","Jakarta","Manila"],
+            series:[{name:"USD/sqm",colors:PAL,data:[19200,4500,4800,3000,2600,3700]}],
+            xFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+          { title:"Price Change YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Singapore",color:PAL[0],data:[3.6,8.7,14.5,13.2,8.5,7.9,6.8]},
+              {name:"HCMC",     color:PAL[2],data:[7.2,10.7,22.6,21.1,13.0,11.5,8.6]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Rental Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Singapore","Bangkok","HCMC","KL","Jakarta","Manila"],
+            series:[{name:"Yield %",colors:PAL,data:[3.2,4.8,4.4,5.2,6.1,5.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Vacancy Rate % 2025E", type:"bar", indexAxis:"y",
+            labels:["Singapore","Bangkok","HCMC","KL","Jakarta","Manila"],
+            series:[{name:"Vacancy %",colors:PAL,data:[4.2,14.8,8.6,18.4,22.1,12.4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC RE Market", val:()=>"$12T",      sub:()=>({txt:"▲ +4.8% YoY APAC",cls:"up"}) },
+          { id:"kpi-top",   label:"Priciest City",  val:()=>"Hong Kong", sub:()=>({txt:"$19,000/sqm 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Sydney",    sub:()=>({txt:"▲ +6.7% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg Yield",      val:()=>"3.8%",      sub:()=>({txt:"APAC prime residential",cls:"up"}) },
+        ],
+        series:[
+          { name:"Hong Kong", color:PAL[0], data:[22000,21000,20500,20000,19500,19000,19500] },
+          { name:"Tokyo",     color:PAL[1], data:[10000,10500,11000,11500,12000,12500,13000] },
+          { name:"Sydney",    color:PAL[2], data:[ 9000, 9800,10400,11200,12000,12800,13600] },
+          { name:"Singapore", color:PAL[3], data:[14000,14500,15200,16400,17800,19200,20500] },
+          { name:"Seoul",     color:PAL[4], data:[ 8000, 9200, 9800, 9400, 9800,10200,10600] },
+          { name:"Shanghai",  color:PAL[5], data:[ 6500, 7200, 7600, 7800, 8000, 8200, 8500] },
+        ],
+        mainChart:{ type:"groupedBar", title:"APAC Apartment Prices (USD/sqm)", yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+        metricCharts:[
+          { title:"Price per sqm 2025E (USD)", type:"bar", indexAxis:"y",
+            labels:["Hong Kong","Singapore","Tokyo","Sydney","Seoul","Shanghai"],
+            series:[{name:"USD/sqm",colors:PAL,data:[19000,19200,12500,12800,10200,8200]}],
+            xFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+          { title:"Price Change YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Tokyo",  color:PAL[1],data:[4.2,4.2,4.0,6.2,5.1,4.8,3.9]},
+              {name:"Sydney", color:PAL[2],data:[4.4,8.9,6.1,7.7,7.1,6.7,6.3]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Rental Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["Hong Kong","Singapore","Tokyo","Sydney","Seoul","Shanghai"],
+            series:[{name:"Yield %",colors:PAL,data:[2.4,3.2,3.8,3.6,2.8,3.0]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Vacancy Rate % 2025E", type:"bar", indexAxis:"y",
+            labels:["Hong Kong","Singapore","Tokyo","Sydney","Seoul","Shanghai"],
+            series:[{name:"Vacancy %",colors:PAL,data:[8.4,4.2,3.8,2.6,4.8,12.4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU RE Market",  val:()=>"€10T",    sub:()=>({txt:"▲ +5.1% YoY EU avg",cls:"up"}) },
+          { id:"kpi-top",   label:"Priciest City", val:()=>"London",  sub:()=>({txt:"€16,600/sqm 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"Madrid",  sub:()=>({txt:"▲ +6.9% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg Yield",     val:()=>"3.6%",    sub:()=>({txt:"EU prime residential",cls:"up"}) },
+        ],
+        series:[
+          { name:"London",    color:PAL[0], data:[14000,14500,14200,15000,15800,16600,17400] },
+          { name:"Paris",     color:PAL[1], data:[ 9200, 9600,10000, 9800,10400,11500,12000] },
+          { name:"Munich",    color:PAL[2], data:[ 9500,10200,10600,10400,10800,11200,11600] },
+          { name:"Amsterdam", color:PAL[3], data:[ 6400, 6900, 7200, 7000, 7400, 8000, 8400] },
+          { name:"Zurich",    color:PAL[4], data:[13000,13400,13800,14200,14600,15000,15400] },
+          { name:"Madrid",    color:PAL[5], data:[ 4200, 4600, 5000, 5400, 5800, 6200, 6600] },
+        ],
+        mainChart:{ type:"groupedBar", title:"European Apartment Prices (EUR/sqm)", yFmt:v=>"€"+v, ttFmt:(s,v)=>s+": €"+v+"/sqm" },
+        metricCharts:[
+          { title:"Price per sqm 2025E (EUR)", type:"bar", indexAxis:"y",
+            labels:["London","Zurich","Paris","Munich","Amsterdam","Madrid"],
+            series:[{name:"EUR/sqm",colors:PAL,data:[16600,15000,11500,11200,8000,6200]}],
+            xFmt:v=>"€"+v, ttFmt:(s,v)=>s+": €"+v+"/sqm" },
+          { title:"Price Change YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"London",color:PAL[0],data:[3.6,5.3,2.1,5.6,5.3,5.1,4.8]},
+              {name:"Madrid",color:PAL[5],data:[6.9,6.9,6.5,6.1,5.7,5.4,5.1]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Rental Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["London","Paris","Munich","Amsterdam","Zurich","Madrid"],
+            series:[{name:"Yield %",colors:PAL,data:[3.2,2.8,2.6,3.4,2.4,4.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Vacancy Rate % 2025E", type:"bar", indexAxis:"y",
+            labels:["London","Paris","Munich","Amsterdam","Zurich","Madrid"],
+            series:[{name:"Vacancy %",colors:PAL,data:[3.8,4.2,2.6,3.1,1.8,6.4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas RE",   val:()=>"$24T",        sub:()=>({txt:"▲ +5.8% YoY Americas",cls:"up"}) },
+          { id:"kpi-top",   label:"Priciest City", val:()=>"San Francisco",sub:()=>({txt:"$18,600/sqm 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",val:()=>"Miami",       sub:()=>({txt:"▲ +7.1% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Avg Yield",     val:()=>"4.1%",        sub:()=>({txt:"Americas residential",cls:"up"}) },
+        ],
+        series:[
+          { name:"New York",     color:PAL[0], data:[14000,14500,14800,15600,16400,17200,18000] },
+          { name:"San Francisco",color:PAL[1], data:[16000,16800,16400,17000,17800,18600,19400] },
+          { name:"Miami",        color:PAL[2], data:[ 6800, 7600, 9200,10400,11200,12000,12800] },
+          { name:"Toronto",      color:PAL[3], data:[ 8200, 9400, 9200, 9600,10000,10400,10800] },
+          { name:"Mexico City",  color:PAL[4], data:[ 2800, 3000, 3200, 3600, 4000, 4400, 4800] },
+          { name:"São Paulo",    color:PAL[5], data:[ 2200, 2400, 2600, 2800, 3100, 3400, 3700] },
+        ],
+        mainChart:{ type:"groupedBar", title:"Americas Apartment Prices (USD/sqm)", yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+        metricCharts:[
+          { title:"Price per sqm 2025E (USD)", type:"bar", indexAxis:"y",
+            labels:["San Francisco","New York","Toronto","Miami","Mexico City","São Paulo"],
+            series:[{name:"USD/sqm",colors:PAL,data:[18600,17200,10400,12000,4400,3400]}],
+            xFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/sqm" },
+          { title:"Price Change YoY (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Miami",color:PAL[2],data:[11.8,11.8,21.1,13.0,7.7,7.1,6.7]},
+              {name:"NYC",  color:PAL[0],data:[ 3.6, 3.6, 2.1, 5.4, 5.1, 4.9, 4.7]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Rental Yield % 2025E", type:"bar", indexAxis:"y",
+            labels:["San Francisco","New York","Toronto","Miami","Mexico City","São Paulo"],
+            series:[{name:"Yield %",colors:PAL,data:[3.2,3.6,4.2,4.8,6.4,5.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Vacancy Rate % 2025E", type:"bar", indexAxis:"y",
+            labels:["San Francisco","New York","Toronto","Miami","Mexico City","São Paulo"],
+            series:[{name:"Vacancy %",colors:PAL,data:[14.2,8.6,4.8,6.2,8.4,10.8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Fintech ── */
+  fintech: {
+    label:"Fintech Industry",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"VN Fintech Mkt",  val:()=>"$31.5B",  sub:()=>({txt:"▲ +42% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",     val:()=>"Payments", sub:()=>({txt:"~50% market share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",  val:()=>"Payments", sub:()=>({txt:"▲ +41% CAGR 5Y",cls:"up"}) },
+          { id:"kpi-4",     label:"E-wallets",       val:()=>"50+",      sub:()=>({txt:"Licensed providers 2025E",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Payments",   color:PAL[0], data:[2.2, 3.4, 5.2, 7.8,11.2,15.8,22.0] },
+          { name:"Lending",    color:PAL[1], data:[1.4, 2.1, 3.2, 4.8, 6.8, 9.4,13.0] },
+          { name:"InsurTech",  color:PAL[2], data:[0.2, 0.4, 0.6, 1.0, 1.6, 2.4, 3.4] },
+          { name:"WealthTech", color:PAL[3], data:[0.1, 0.2, 0.4, 0.7, 1.1, 1.7, 2.5] },
+          { name:"Blockchain", color:PAL[5], data:[0.1, 0.2, 0.4, 0.7, 1.0, 1.4, 2.0] },
+          { name:"RegTech",    color:PAL[4], data:[0.05,0.1, 0.2, 0.3, 0.5, 0.8, 1.2] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Fintech Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"VN E-wallet Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["MoMo","ZaloPay","VNPay","ViettelPay","ShopeePay","Others"],
+            series:[{name:"Share %",colors:PAL,data:[38,26,18,8,6,4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Digital Payments Volume Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Mobile payments",   color:PAL[0],data:[42,38,28,22,25,22,20]},
+              {name:"QR code",           color:PAL[1],data:[65,82,55,38,32,28,25]},
+              {name:"Buy Now Pay Later", color:PAL[3],data:[30,68,85,42,38,42,36]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"SEA Fintech Funding 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["Singapore","Indonesia","Vietnam","Thailand","Philippines","Malaysia"],
+            series:[{name:"$B",colors:PAL,data:[4.8,3.2,1.6,1.1,0.8,0.6]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Global Lending Market Mix (%)", type:"bar", indexAxis:"y",
+            labels:["Consumer Lending","SME Lending","Mortgage Tech","BNPL","P2P"],
+            series:[{name:"Share %",colors:PAL,data:[34,28,18,14,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SEA Fintech",    val:()=>"$163B",     sub:()=>({txt:"▲ +28.4% CAGR 5Y",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",    val:()=>"Payments",  sub:()=>({txt:"GrabPay/GoPay dominant",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Blockchain",sub:()=>({txt:"▲ +34% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Top Hub",        val:()=>"Singapore", sub:()=>({txt:"$4.8B funding 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Payments",   color:PAL[0], data:[ 12, 18, 26, 36, 48, 62, 80] },
+          { name:"Lending",    color:PAL[1], data:[  8, 12, 18, 26, 36, 48, 62] },
+          { name:"InsurTech",  color:PAL[2], data:[  2,  3,  5,  8, 12, 18, 26] },
+          { name:"WealthTech", color:PAL[3], data:[  1,  2,  3,  5,  8, 12, 18] },
+          { name:"Blockchain", color:PAL[5], data:[  1,  2,  4,  7, 11, 15, 20] },
+          { name:"RegTech",    color:PAL[4], data:[0.5,  1,  2,  3,  5,  8, 12] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Fintech Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"SEA E-wallet Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["GrabPay","GoPay","TrueMoney","GCash","Touch'n Go","Others"],
+            series:[{name:"Share %",colors:PAL,data:[28,22,14,12,10,14]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Digital Payments Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Mobile payments",color:PAL[0],data:[56,48,38,32,28,24,20]},
+              {name:"QR code",        color:PAL[1],data:[82,95,72,54,42,36,30]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"SEA Fintech Funding 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["Singapore","Indonesia","Vietnam","Thailand","Philippines","Malaysia"],
+            series:[{name:"$B",colors:PAL,data:[4.8,3.2,1.6,1.1,0.8,0.6]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Lending Market Mix 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Consumer","SME","BNPL","P2P","Mortgage"],
+            series:[{name:"Share %",colors:PAL,data:[36,30,18,10,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Fintech",   val:()=>"$534B",     sub:()=>({txt:"▲ +20.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",    val:()=>"Payments",  sub:()=>({txt:"China/India dominant",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"InsurTech", sub:()=>({txt:"▲ +26% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Key Players",    val:()=>"Ant/Paytm", sub:()=>({txt:"Super-app ecosystem",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Payments",   color:PAL[0], data:[ 85,108,132,162,198,240,290] },
+          { name:"Lending",    color:PAL[1], data:[ 52, 68, 84,102,124,150,180] },
+          { name:"InsurTech",  color:PAL[2], data:[ 12, 16, 22, 28, 36, 46, 58] },
+          { name:"WealthTech", color:PAL[3], data:[  8, 12, 16, 22, 30, 40, 52] },
+          { name:"Blockchain", color:PAL[5], data:[  3,  6, 12, 20, 30, 42, 58] },
+          { name:"RegTech",    color:PAL[4], data:[  2,  4,  6,  9, 12, 16, 22] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Fintech Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"APAC E-wallet Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Alipay","WeChat Pay","Paytm","GrabPay","KakaoPay","Others"],
+            series:[{name:"Share %",colors:PAL,data:[32,24,10,6,4,24]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Digital Payments Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Mobile payments",color:PAL[0],data:[48,38,28,22,22,18,16]},
+              {name:"QR code",        color:PAL[1],data:[72,88,62,48,38,32,28]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"APAC Fintech Funding 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["China","India","Singapore","Japan","Australia","S.Korea"],
+            series:[{name:"$B",colors:PAL,data:[42,18,8,6,4,3]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Lending Market Mix 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Consumer","SME","BNPL","Mortgage","P2P"],
+            series:[{name:"Share %",colors:PAL,data:[32,26,20,16,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Fintech",     val:()=>"$235B",     sub:()=>({txt:"▲ +15.6% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",    val:()=>"Payments",  sub:()=>({txt:"London/Stockholm hubs",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth", val:()=>"Blockchain",sub:()=>({txt:"▲ +37% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Key Players",    val:()=>"Klarna",    sub:()=>({txt:"BNPL leader Europe",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Payments",   color:PAL[0], data:[ 42, 52, 62, 74, 88,104,122] },
+          { name:"Lending",    color:PAL[1], data:[ 18, 22, 28, 34, 42, 52, 64] },
+          { name:"InsurTech",  color:PAL[2], data:[  6,  8, 11, 14, 18, 24, 30] },
+          { name:"WealthTech", color:PAL[3], data:[  5,  7, 10, 13, 17, 23, 30] },
+          { name:"Blockchain", color:PAL[5], data:[  1,  3,  5,  8, 12, 16, 22] },
+          { name:"RegTech",    color:PAL[4], data:[  3,  4,  6,  9, 12, 16, 22] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Fintech Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"EU Fintech Leaders Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Klarna","Adyen","Revolut","Wise","N26","Others"],
+            series:[{name:"Share %",colors:PAL,data:[14,12,10,8,6,50]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Digital Payments Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Mobile payments",color:PAL[0],data:[38,32,24,18,20,16,14]},
+              {name:"BNPL",           color:PAL[3],data:[62,88,72,38,32,30,26]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"EU Fintech Funding 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["UK","Germany","France","Sweden","Netherlands","Others"],
+            series:[{name:"$B",colors:PAL,data:[8.4,4.2,3.6,2.8,2.2,6.8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Lending Market Mix 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Consumer","BNPL","SME","Mortgage","P2P"],
+            series:[{name:"Share %",colors:PAL,data:[30,24,22,18,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Fintech",val:()=>"$534B",    sub:()=>({txt:"▲ +18.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Segment",     val:()=>"Payments", sub:()=>({txt:"Stripe/Square dominant",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Growth",  val:()=>"Blockchain",sub:()=>({txt:"▲ +32% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Key Players",     val:()=>"Stripe",   sub:()=>({txt:"$95B valuation 2025E",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Payments",   color:PAL[0], data:[ 98,120,144,172,204,240,282] },
+          { name:"Lending",    color:PAL[1], data:[ 44, 56, 70, 86,105,128,155] },
+          { name:"InsurTech",  color:PAL[2], data:[ 14, 18, 24, 32, 42, 54, 68] },
+          { name:"WealthTech", color:PAL[3], data:[ 12, 16, 22, 30, 40, 52, 66] },
+          { name:"Blockchain", color:PAL[5], data:[  4,  8, 14, 22, 32, 44, 60] },
+          { name:"RegTech",    color:PAL[4], data:[  3,  4,  6,  9, 12, 16, 22] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Fintech Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"Americas Fintech Leaders 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Stripe","PayPal","Square/Block","Robinhood","Chime","Others"],
+            series:[{name:"Share %",colors:PAL,data:[18,16,10,6,5,45]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Digital Payments Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Mobile payments",color:PAL[0],data:[44,36,26,20,22,18,16]},
+              {name:"BNPL",           color:PAL[3],data:[58,82,68,36,34,32,28]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Americas Fintech Funding 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["USA","Brazil","Canada","Mexico","Colombia","Others"],
+            series:[{name:"$B",colors:PAL,data:[62,8,4,3,2,4]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Lending Market Mix 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Consumer","Mortgage","SME","BNPL","P2P"],
+            series:[{name:"Share %",colors:PAL,data:[34,24,20,16,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Cloud / AI ── */
+  cloud: {
+    label:"Cloud & AI Market",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Cloud Market",  val:()=>"$830B",    sub:()=>({txt:"▲ +22% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",        val:()=>"AWS",      sub:()=>({txt:"31% market share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Gen AI Infra",  val:()=>"AI",       sub:()=>({txt:"▲ +48% CAGR",cls:"up"}) },
+          { id:"kpi-4",     label:"Hyperscalers",  val:()=>"3",        sub:()=>({txt:"AWS · Azure · GCP",cls:"neu"}) },
+        ],
+        series:[
+          { name:"AWS",    color:PAL[0], data:[33,32,33,32,31,31,30] },
+          { name:"Azure",  color:PAL[1], data:[18,22,23,25,26,27,28] },
+          { name:"GCP",    color:PAL[2], data:[ 9,10,11,12,12,13,14] },
+          { name:"Alibaba",color:PAL[3], data:[ 9, 9, 9, 9, 9, 8, 7] },
+          { name:"Others", color:PAL[4], data:[31,27,24,22,22,21,21] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Cloud Market Share by Provider (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(1)+"%" },
+        metricCharts:[
+          { title:"Cloud Market Share % (2025E)", type:"bar", indexAxis:"y",
+            labels:["AWS","Azure","GCP","Alibaba","Others"],
+            series:[{name:"Share %",colors:PAL,data:[31,27,13,8,21]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"YoY Revenue Growth % (Trend)", type:"line", rangeAware:true,
+            series:[
+              {name:"AWS",  color:PAL[0],data:[29.5,13.8,12.8,17.2,19.0,17.0,11.0]},
+              {name:"Azure",color:PAL[1],data:[46.9,22.9,15.0,28.5,21.0,15.0,14.0]},
+              {name:"GCP",  color:PAL[2],data:[46.3,26.4,20.3,28.1,28.4,28.0,23.0]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Operating Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure (Cloud)","AWS","GCP","Alibaba Cloud"],
+            series:[{name:"Op Margin %",colors:[PAL[1],PAL[0],PAL[2],PAL[3]],data:[43.0,38.1,9.4,6.2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"CapEx Investment ($B) 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Microsoft","Google","Meta","Alibaba"],
+            series:[{name:"$B",colors:[PAL[0],PAL[1],PAL[2],PAL[5],PAL[3]],data:[62,55,52,38,12]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SEA Cloud",    val:()=>"$22B",   sub:()=>({txt:"▲ +26.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",       val:()=>"AWS",    sub:()=>({txt:"#1 in SEA",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Rise", val:()=>"Azure",  sub:()=>({txt:"▲ +32% share gain",cls:"up"}) },
+          { id:"kpi-4",     label:"Hyperscalers", val:()=>"3",      sub:()=>({txt:"AWS · Azure · GCP",cls:"neu"}) },
+        ],
+        series:[
+          { name:"AWS SEA",       color:PAL[0], data:[40,40,40,39,38,37,36] },
+          { name:"Azure SEA",     color:PAL[1], data:[18,22,25,28,30,32,34] },
+          { name:"GCP SEA",       color:PAL[2], data:[10,12,14,16,18,20,22] },
+          { name:"Alibaba Cloud", color:PAL[3], data:[14,13,12,11,10, 9, 8] },
+          { name:"Others",        color:PAL[4], data:[18,13, 9, 6, 4, 2, 0] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Cloud Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"SEA Cloud Share % (2025E)", type:"bar", indexAxis:"y",
+            labels:["AWS","Azure","GCP","Alibaba","Others"],
+            series:[{name:"Share %",colors:PAL,data:[37,32,20,9,2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"YoY Revenue Growth % (Trend)", type:"line", rangeAware:true,
+            series:[
+              {name:"AWS SEA",  color:PAL[0],data:[28,14,14,18,20,18,12]},
+              {name:"Azure SEA",color:PAL[1],data:[52,26,18,32,24,18,16]},
+              {name:"GCP SEA",  color:PAL[2],data:[52,28,22,30,30,28,24]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Operating Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure","AWS","GCP","Alibaba Cloud"],
+            series:[{name:"Op Margin %",colors:[PAL[1],PAL[0],PAL[2],PAL[3]],data:[43,38,9,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"SEA Cloud CapEx ($B) 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Microsoft","Google","Alibaba","Others"],
+            series:[{name:"$B",colors:PAL,data:[4.2,3.8,2.6,1.4,0.8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Cloud",   val:()=>"$160B",  sub:()=>({txt:"▲ +22.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",       val:()=>"AWS",    sub:()=>({txt:"34% APAC share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Fastest Rise", val:()=>"Azure",  sub:()=>({txt:"Multi-cloud dominant",cls:"up"}) },
+          { id:"kpi-4",     label:"Hyperscalers", val:()=>"4",      sub:()=>({txt:"AWS·Azure·GCP·Alibaba",cls:"neu"}) },
+        ],
+        series:[
+          { name:"AWS",     color:PAL[0], data:[36,36,36,35,35,34,33] },
+          { name:"Azure",   color:PAL[1], data:[18,22,25,28,30,32,34] },
+          { name:"Alibaba", color:PAL[3], data:[14,14,13,13,12,12,11] },
+          { name:"GCP",     color:PAL[2], data:[ 8,10,12,14,16,18,20] },
+          { name:"Others",  color:PAL[4], data:[24,18,14,10, 7, 4, 2] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Cloud Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"APAC Cloud Share % (2025E)", type:"bar", indexAxis:"y",
+            labels:["AWS","Azure","GCP","Alibaba","Others"],
+            series:[{name:"Share %",colors:PAL,data:[34,32,18,12,4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"YoY Revenue Growth % (Trend)", type:"line", rangeAware:true,
+            series:[
+              {name:"AWS",  color:PAL[0],data:[28,14,14,17,19,16,10]},
+              {name:"Azure",color:PAL[1],data:[46,22,14,28,20,14,14]},
+              {name:"GCP",  color:PAL[2],data:[44,26,20,28,28,28,22]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Operating Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure","AWS","GCP","Alibaba Cloud"],
+            series:[{name:"Op Margin %",colors:[PAL[1],PAL[0],PAL[2],PAL[3]],data:[43,38,9,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"APAC Cloud CapEx ($B) 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Microsoft","Google","Alibaba","Others"],
+            series:[{name:"$B",colors:PAL,data:[22,18,16,8,4]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Cloud",     val:()=>"$132B",  sub:()=>({txt:"▲ +18.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",       val:()=>"Azure",  sub:()=>({txt:"34% EU share 2025E",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Key Driver",   val:()=>"Sovereignty",sub:()=>({txt:"EU data sovereignty",cls:"up"}) },
+          { id:"kpi-4",     label:"Hyperscalers", val:()=>"3",      sub:()=>({txt:"AWS·Azure·GCP ~83%",cls:"neu"}) },
+        ],
+        series:[
+          { name:"AWS EU",           color:PAL[0], data:[30,30,30,30,29,29,28] },
+          { name:"Azure EU",         color:PAL[1], data:[22,25,28,30,32,34,36] },
+          { name:"GCP EU",           color:PAL[2], data:[ 9,11,13,14,16,17,19] },
+          { name:"OVHcloud",         color:PAL[3], data:[ 5, 5, 5, 5, 5, 5, 5] },
+          { name:"Deutsche Telekom", color:PAL[4], data:[ 4, 4, 4, 4, 4, 4, 4] },
+          { name:"Others",           color:PAL[5], data:[30,25,20,17,14,11, 8] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Cloud Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"EU Cloud Share % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure","AWS","GCP","OVHcloud","DT Cloud","Others"],
+            series:[{name:"Share %",colors:PAL,data:[34,29,17,5,4,11]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"YoY Revenue Growth % (Trend)", type:"line", rangeAware:true,
+            series:[
+              {name:"AWS EU",  color:PAL[0],data:[26,12,12,16,18,16,10]},
+              {name:"Azure EU",color:PAL[1],data:[42,20,14,26,20,14,14]},
+              {name:"GCP EU",  color:PAL[2],data:[42,24,18,26,26,26,22]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Operating Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure","AWS","GCP","OVHcloud"],
+            series:[{name:"Op Margin %",colors:[PAL[1],PAL[0],PAL[2],PAL[3]],data:[43,38,9,4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Cloud CapEx ($B) 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Microsoft","Google","OVHcloud","Others"],
+            series:[{name:"$B",colors:PAL,data:[16,14,12,1,2]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Cloud", val:()=>"$340B",  sub:()=>({txt:"▲ +20.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Leader",         val:()=>"AWS",    sub:()=>({txt:"31% Americas share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Top 3 Share",    val:()=>"84%",    sub:()=>({txt:"AWS·Azure·GCP combined",cls:"up"}) },
+          { id:"kpi-4",     label:"Hyperscalers",   val:()=>"3",      sub:()=>({txt:"AWS·Azure·GCP dominant",cls:"neu"}) },
+        ],
+        series:[
+          { name:"AWS",        color:PAL[0], data:[32,32,32,32,31,31,30] },
+          { name:"Azure",      color:PAL[1], data:[20,23,26,28,30,32,34] },
+          { name:"GCP",        color:PAL[2], data:[ 9,11,13,14,16,18,20] },
+          { name:"Oracle Cloud",color:PAL[3],data:[ 4, 4, 4, 4, 4, 4, 4] },
+          { name:"IBM Cloud",  color:PAL[4], data:[ 3, 3, 3, 3, 3, 3, 3] },
+          { name:"Others",     color:PAL[5], data:[32,27,22,19,16,12, 9] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Cloud Market Share (%)", yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v.toFixed(0)+"%" },
+        metricCharts:[
+          { title:"Americas Cloud Share % (2025E)", type:"bar", indexAxis:"y",
+            labels:["AWS","Azure","GCP","Oracle","IBM","Others"],
+            series:[{name:"Share %",colors:PAL,data:[31,32,18,4,3,12]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"YoY Revenue Growth % (Trend)", type:"line", rangeAware:true,
+            series:[
+              {name:"AWS",  color:PAL[0],data:[30,14,13,17,19,17,11]},
+              {name:"Azure",color:PAL[1],data:[48,23,15,29,21,15,14]},
+              {name:"GCP",  color:PAL[2],data:[46,26,20,28,28,28,23]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": +"+v+"%" },
+          { title:"Operating Margin % (2025E)", type:"bar", indexAxis:"y",
+            labels:["Azure (Cloud)","AWS","GCP","Oracle Cloud"],
+            series:[{name:"Op Margin %",colors:[PAL[1],PAL[0],PAL[2],PAL[3]],data:[43,38,9,22]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Americas Cloud CapEx ($B) 2025E", type:"bar", indexAxis:"y",
+            labels:["Amazon","Microsoft","Google","Oracle","IBM"],
+            series:[{name:"$B",colors:PAL,data:[42,38,34,6,4]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+    },
+  },
+
+  /* ── Mobility ── */
+  mobility: {
+    label:"Mobility & Transportation",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Total Market",   val:()=>"$4.2B",   sub:()=>({txt:"▲ +18.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Player",     val:()=>"Grab VN", sub:()=>({txt:"~42% market share",cls:"neu"}) },
+          { id:"kpi-fast",  label:"EVs on Road",    val:()=>"120K+",   sub:()=>({txt:"▲ +85% YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Key Metric",     val:()=>"XanhSM",  sub:()=>({txt:"Fastest growing 2025",cls:"up"}) },
+        ],
+        series:[
+          { name:"Ride-Hailing",  color:PAL[0], data:[0.4,0.5,0.6,0.8,1.1,1.4,1.8] },
+          { name:"Logistics Tech",color:PAL[1], data:[0.3,0.5,0.7,1.0,1.4,1.9,2.6] },
+          { name:"EV Market",     color:PAL[2], data:[0.1,0.1,0.2,0.3,0.5,0.9,1.4] },
+          { name:"Micro-Mobility",color:PAL[3], data:[0.05,0.08,0.12,0.18,0.25,0.35,0.48] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Mobility Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(2)+"B" },
+        metricCharts:[
+          { title:"Ride-Hailing Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Grab","Be","Gojek","XanhSM","Others"],
+            series:[{name:"Share %",colors:PAL,data:[42,22,18,10,8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EV Sales Vietnam (K units)", type:"line", rangeAware:true,
+            series:[
+              {name:"VinFast",   color:PAL[0],data:[0.5,1.2,2.8,6.4,28.0,52.0,85.0]},
+              {name:"Other EVs", color:PAL[1],data:[0.2,0.4,0.8,1.6,4.0,8.0,14.0]},
+            ],
+            yFmt:v=>v+"K units", ttFmt:(s,v)=>s+": "+v+"K" },
+          { title:"Logistics Player Revenue 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["GHN","GHTK","Shopee Express","Viettel Post","Ninja Van VN"],
+            series:[{name:"$B",colors:PAL,data:[0.42,0.38,0.35,0.22,0.18]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Grab VN GMV ($B)", type:"bar", rangeAware:true,
+            series:[{name:"Grab VN GMV",color:PAL[0],data:[0.8,1.0,1.2,1.5,2.0,2.6,3.2]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"SEA Market",     val:()=>"$28B",    sub:()=>({txt:"▲ +22% CAGR",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Platform",   val:()=>"Grab",    sub:()=>({txt:"#1 platform SEA",cls:"neu"}) },
+          { id:"kpi-fast",  label:"App Users",      val:()=>"45M+",    sub:()=>({txt:"App users SEA 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Growth",         val:()=>"▲ +22%",  sub:()=>({txt:"CAGR mobility SEA",cls:"up"}) },
+        ],
+        series:[
+          { name:"Grab",              color:PAL[0], data:[4.2,5.8,7.2,9.4,12.8,16.4,21.0] },
+          { name:"Gojek/GoTo",        color:PAL[1], data:[3.8,5.2,6.4,8.2,10.8,13.6,17.2] },
+          { name:"Logistics Platf.",  color:PAL[2], data:[2.4,3.6,5.2,7.4,10.2,14.0,19.2] },
+          { name:"EV (BYD/VF SEA)",  color:PAL[3], data:[0.2,0.4,0.8,1.6,3.2,5.8,10.4] },
+          { name:"Others",            color:PAL[4], data:[1.4,1.8,2.4,3.2,4.2,5.4,7.2] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Mobility Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"SEA Ride-Hailing Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Grab","GoTo/Gojek","MyTaxi/Bolt","AirAsia Ride","Others"],
+            series:[{name:"Share %",colors:PAL,data:[46,39,5,3,7]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"SEA EV Sales ('000 units)", type:"line", rangeAware:true,
+            series:[
+              {name:"BYD SEA",     color:PAL[0],data:[8,18,32,58,96,148,220]},
+              {name:"VinFast SEA", color:PAL[1],data:[1,2,4,9,18,35,62]},
+            ],
+            yFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K" },
+          { title:"Logistics GMV 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["J&T Express","Ninja Van","Flash Express","GHN","Kerry Express"],
+            series:[{name:"$B",colors:PAL,data:[8.4,6.2,4.8,3.6,2.8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Grab Total GMV ($B)", type:"line", rangeAware:true,
+            series:[{name:"Grab SEA",color:PAL[0],data:[7.1,9.8,12.1,14.2,16.8,20.4,25.6]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"APAC Market",     val:()=>"$820B",    sub:()=>({txt:"▲ +18.6% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"EV Leader",       val:()=>"BYD",      sub:()=>({txt:"#1 EV maker APAC",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",          val:()=>"▲ +18.6%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"China Dominates", val:()=>"EV",       sub:()=>({txt:"China 80%+ of APAC EV",cls:"neu"}) },
+        ],
+        series:[
+          { name:"China EV/Auto",     color:PAL[0], data:[120,180,240,320,420,540,680] },
+          { name:"Ride-Hailing",      color:PAL[1], data:[38,42,36,44,52,62,76] },
+          { name:"Logistics/Delivery",color:PAL[2], data:[28,38,52,68,86,108,136] },
+          { name:"Japan Auto",        color:PAL[3], data:[82,78,76,74,72,70,68] },
+          { name:"India Mobility",    color:PAL[4], data:[12,16,22,30,40,52,68] },
+          { name:"AUS/KR Auto",       color:PAL[5], data:[18,20,22,24,26,28,31] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Mobility Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"APAC EV Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["BYD","Tesla","SAIC","GAC Aion","Hyundai/Kia","Others"],
+            series:[{name:"Share %",colors:PAL,data:[34,12,10,8,7,29]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"China EV Sales (M units)", type:"line", rangeAware:true,
+            series:[{name:"China EV",color:PAL[0],data:[1.3,3.3,6.9,9.5,12.4,15.2,18.8]}],
+            yFmt:v=>v+"M", ttFmt:(s,v)=>s+": "+v+"M units" },
+          { title:"DiDi Annual Trips (B)", type:"bar",
+            labels:["2022","2023","2024","2025E"],
+            series:[{name:"Trips B",colors:PAL,data:[8.8,10.4,12.2,14.0]}],
+            xFmt:v=>v+"B", ttFmt:(s,v)=>s+": "+v+"B trips" },
+          { title:"APAC EV Battery Cost ($/kWh)", type:"bar", rangeAware:true,
+            series:[{name:"Battery Cost",color:PAL[0],data:[138,132,122,106,92,80,70]}],
+            yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/kWh" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"EU Market",      val:()=>"€420B",   sub:()=>({txt:"▲ +8.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Auto Leaders",   val:()=>"VW/BMW",  sub:()=>({txt:"VW/BMW/Mercedes dominant",cls:"neu"}) },
+          { id:"kpi-fast",  label:"EV New Sales",   val:()=>"28%",     sub:()=>({txt:"EV share new cars 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Growth",         val:()=>"▲ +8.4%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Traditional Auto",color:PAL[0], data:[220,200,195,205,210,215,220] },
+          { name:"EV Sales",        color:PAL[1], data:[28,46,72,98,118,136,158] },
+          { name:"Ride-Hailing",    color:PAL[2], data:[8,10,12,14,16,19,22] },
+          { name:"Logistics Tech",  color:PAL[3], data:[12,16,22,28,36,46,58] },
+          { name:"Micro-Mobility",  color:PAL[4], data:[1,2,3,4,6,8,11] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Mobility Market (€B)", yFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"EU EV Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["VW Group","Tesla","Stellantis","Renault","BMW Group","Others"],
+            series:[{name:"Share %",colors:PAL,data:[22,18,14,11,10,25]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU EV Penetration (% new car sales)", type:"line", rangeAware:true,
+            series:[{name:"EV share %",color:PAL[0],data:[5,8,14,18,22,28,34]}],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EV Charging Points 2025E (K)", type:"bar", indexAxis:"y",
+            labels:["Netherlands","Germany","France","UK","Norway","Others"],
+            series:[{name:"K points",colors:PAL,data:[160,130,120,80,22,188]}],
+            xFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K" },
+          { title:"Urban Mobility Revenue 2025E (€B)", type:"bar", indexAxis:"y",
+            labels:["Uber EU","Bolt","BlaBlaCar","Tier","Voi"],
+            series:[{name:"€B",colors:PAL,data:[4.2,3.6,1.8,0.8,0.6]}],
+            xFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v+"B" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Americas Market", val:()=>"$580B",   sub:()=>({txt:"▲ +9.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"EV Leader",       val:()=>"Tesla",   sub:()=>({txt:"#1 EV Americas",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Ride-Hailing",    val:()=>"Uber",    sub:()=>({txt:"Uber/Lyft dominant",cls:"up"}) },
+          { id:"kpi-4",     label:"Growth",          val:()=>"▲ +9.8%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+        ],
+        series:[
+          { name:"Traditional Auto", color:PAL[0], data:[280,260,270,290,300,305,310] },
+          { name:"EV Sales",         color:PAL[1], data:[18,34,58,86,108,126,148] },
+          { name:"Ride-Hailing",     color:PAL[2], data:[22,18,26,34,44,56,70] },
+          { name:"Logistics Tech",   color:PAL[3], data:[18,26,36,48,62,80,102] },
+          { name:"Micro-Mobility",   color:PAL[4], data:[1,2,3,4,5,7,9] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Mobility Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"US EV Market Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Tesla","Chevy","Ford","Hyundai/Kia","BMW","Others"],
+            series:[{name:"Share %",colors:PAL,data:[46,12,10,9,5,18]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"US EV Sales (M units)", type:"line", rangeAware:true,
+            series:[{name:"US EV Sales",color:PAL[0],data:[0.3,0.5,0.8,1.2,1.6,2.0,2.6]}],
+            yFmt:v=>v+"M", ttFmt:(s,v)=>s+": "+v+"M units" },
+          { title:"Ride-Hailing Revenue 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["Uber","Lyft","Via","InDriver","Alto"],
+            series:[{name:"$B",colors:PAL,data:[38,14,1.2,0.6,0.4]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Uber Global Gross Bookings ($B)", type:"line", rangeAware:true,
+            series:[{name:"Uber Gross Bookings",color:PAL[0],data:[26,17,35,54,72,84,96]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+    },
+  },
+
+  /* ── Oil & Gas ── */
+  oil: {
+    label:"Oil & Gas Industry",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Revenue 2025E",   val:()=>"$12.4B",       sub:()=>({txt:"▲ +4.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Player",      val:()=>"PetroVietnam", sub:()=>({txt:"PVN #1 Vietnam O&G",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",          val:()=>"▲ +4.2%",      sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"GDP Share",       val:()=>"8%",           sub:()=>({txt:"O&G % of GDP 2025E",cls:"neu"}) },
+        ],
+        series:[
+          { name:"PVN Upstream",       color:PAL[0], data:[4.2,4.8,5.6,5.2,5.4,5.8,6.1] },
+          { name:"PV Gas",             color:PAL[1], data:[1.8,2.0,2.4,2.2,2.4,2.6,2.8] },
+          { name:"Binh Son Refinery",  color:PAL[2], data:[1.6,1.8,2.2,2.0,2.2,2.4,2.6] },
+          { name:"Petrolimex (PLX)",   color:PAL[3], data:[0.8,0.9,1.1,1.0,1.1,1.2,1.3] },
+          { name:"Oilfield Services",  color:PAL[4], data:[0.4,0.5,0.6,0.5,0.6,0.6,0.7] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Oil & Gas Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"VN Oil Production 2025E (K bbl/day)", type:"bar", indexAxis:"y",
+            labels:["Bach Ho","Su Tu Den","Rong Doi","Te Giac Trang","Others"],
+            series:[{name:"K bbl/day",colors:PAL,data:[52,38,28,22,56]}],
+            xFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K bbl/day" },
+          { title:"Vietnam Crude Output (K bbl/day)", type:"line", rangeAware:true,
+            series:[{name:"Crude Output",color:PAL[0],data:[218,198,186,178,168,162,158]}],
+            yFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K bbl/day" },
+          { title:"PVN Subsidiaries Revenue 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["PV Gas","Binh Son","PV Drilling","PV Trans","BSR"],
+            series:[{name:"$B",colors:PAL,data:[2.6,2.4,0.5,0.4,0.8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Vietnam Refinery Utilization (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Dung Quat (BSR)", color:PAL[0],data:[95,92,96,94,96,97,97]},
+              {name:"Nghi Son",        color:PAL[1],data:[60,72,78,68,74,80,84]},
+            ],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"Revenue 2025E",  val:()=>"$180B",    sub:()=>({txt:"▲ +5.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Player",     val:()=>"Petronas", sub:()=>({txt:"Petronas #1 ASEAN",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +5.4%",  sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Region Role",    val:()=>"Exporter", sub:()=>({txt:"Key ASEAN exporter",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Petronas (MY)",      color:PAL[0], data:[52,58,72,68,64,62,64] },
+          { name:"PTT (TH)",           color:PAL[1], data:[42,48,58,56,54,52,54] },
+          { name:"Pertamina (ID)",     color:PAL[2], data:[38,44,54,50,48,46,48] },
+          { name:"PetroVietnam (VN)",  color:PAL[3], data:[8,9,11,10,10,11,11] },
+          { name:"Others",             color:PAL[4], data:[12,14,18,16,15,14,15] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Oil & Gas Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"SEA Oil Production 2025E (K bbl/day)", type:"bar", indexAxis:"y",
+            labels:["Indonesia","Malaysia","Thailand","Vietnam","Brunei"],
+            series:[{name:"K bbl/day",colors:PAL,data:[710,580,240,162,100]}],
+            xFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K bbl/day" },
+          { title:"Crude Price Impact on Revenue (%)", type:"line", rangeAware:true,
+            series:[{name:"Brent correlation",color:PAL[0],data:[-42,72,62,-8,4,-4,8]}],
+            yFmt:v=>(v>=0?"+":"")+v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"Gas Reserves 2025E (TCF)", type:"bar", indexAxis:"y",
+            labels:["Malaysia","Indonesia","Vietnam","Thailand","Myanmar"],
+            series:[{name:"TCF",colors:PAL,data:[42,40,18,8,6]}],
+            xFmt:v=>v+" TCF", ttFmt:(s,v)=>s+": "+v+" TCF" },
+          { title:"Refining Capacity (K bbl/day)", type:"bar", indexAxis:"y",
+            labels:["Singapore","Indonesia","Malaysia","Thailand","Vietnam"],
+            series:[{name:"K bbl/day",colors:PAL,data:[1380,1160,620,580,196]}],
+            xFmt:v=>v+"K", ttFmt:(s,v)=>s+": "+v+"K bbl/day" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"Revenue 2025E",  val:()=>"$1.2T",     sub:()=>({txt:"▲ +3.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Dominant",       val:()=>"China NOCs",sub:()=>({txt:"China 75% of APAC O&G",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +3.8%",   sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"China Share",    val:()=>"75%",       sub:()=>({txt:"China % of APAC O&G",cls:"neu"}) },
+        ],
+        series:[
+          { name:"China (CNPC/Sinopec)",    color:PAL[0], data:[480,520,620,580,560,540,560] },
+          { name:"Japan (JXTG/Inpex)",      color:PAL[1], data:[88,92,110,106,104,102,104] },
+          { name:"India (ONGC/Reliance)",   color:PAL[2], data:[62,68,82,78,76,74,76] },
+          { name:"Australia (WDS/Santos)",  color:PAL[3], data:[28,32,42,40,38,36,38] },
+          { name:"SEA aggregate",           color:PAL[4], data:[148,165,212,200,190,186,192] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Oil & Gas Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"APAC Oil Production 2025E (M bbl/day)", type:"bar", indexAxis:"y",
+            labels:["China","India","Australia","Malaysia","Indonesia"],
+            series:[{name:"M bbl/day",colors:PAL,data:[4.2,0.82,0.46,0.58,0.71]}],
+            xFmt:v=>v+"M", ttFmt:(s,v)=>s+": "+v+"M bbl/day" },
+          { title:"Brent Crude Price ($/bbl)", type:"line", rangeAware:true,
+            series:[{name:"Brent $/bbl",color:PAL[0],data:[42,68,100,82,80,74,72]}],
+            yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/bbl" },
+          { title:"LNG Export Capacity 2025E (MTPA)", type:"bar", indexAxis:"y",
+            labels:["Australia","Malaysia","Indonesia","Russia APAC","Qatar(ref)"],
+            series:[{name:"MTPA",colors:PAL,data:[88,32,18,24,42]}],
+            xFmt:v=>v+" MTPA", ttFmt:(s,v)=>s+": "+v+" MTPA" },
+          { title:"NOC Revenue Split 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["CNPC","Sinopec","CNOOC","ONGC","Woodside","Others"],
+            series:[{name:"Share %",colors:PAL,data:[32,28,10,6,3,21]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"Revenue 2025E",  val:()=>"€480B",  sub:()=>({txt:"▲ +2.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Player",     val:()=>"Shell",       sub:()=>({txt:"Shell/BP dominant",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +2.2%",     sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Transition",     val:()=>"Pressure",    sub:()=>({txt:"Energy transition pressure",cls:"down"}) },
+        ],
+        series:[
+          { name:"Shell",         color:PAL[0], data:[180,210,270,252,240,230,224] },
+          { name:"BP",            color:PAL[1], data:[120,140,180,168,160,152,148] },
+          { name:"TotalEnergies", color:PAL[2], data:[90,106,138,128,122,116,112] },
+          { name:"Equinor",       color:PAL[3], data:[48,58,76,70,66,62,60] },
+          { name:"ENI",           color:PAL[4], data:[38,44,58,54,50,48,46] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European O&G Revenue (€B)", yFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"EU Oil Majors ROE % 2025E", type:"bar", indexAxis:"y",
+            labels:["Shell","BP","TotalEnergies","Equinor","ENI"],
+            series:[{name:"ROE %",colors:PAL,data:[12.4,8.6,11.2,14.8,10.4]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Major O&G Revenue (€B)", type:"line", rangeAware:true,
+            series:[
+              {name:"Shell",color:PAL[0],data:[180,210,270,252,240,230,224]},
+              {name:"BP",   color:PAL[1],data:[120,140,180,168,160,152,148]},
+            ],
+            yFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v+"B" },
+          { title:"Clean Energy % of CapEx 2025E", type:"bar", indexAxis:"y",
+            labels:["Shell","BP","Total","Equinor","ENI"],
+            series:[{name:"CapEx %",colors:PAL,data:[22,32,18,38,24]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Gas Import Sources 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Norway","USA LNG","Algeria","Qatar LNG","Others"],
+            series:[{name:"Share %",colors:PAL,data:[28,22,14,12,24]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Revenue 2025E",  val:()=>"$1.4T",       sub:()=>({txt:"▲ +3.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Player",     val:()=>"ExxonMobil",  sub:()=>({txt:"ExxonMobil #1 Americas",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +3.2%",     sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"US Production",  val:()=>"#1",          sub:()=>({txt:"US #1 oil producer",cls:"up"}) },
+        ],
+        series:[
+          { name:"ExxonMobil",     color:PAL[0], data:[180,210,272,258,246,238,242] },
+          { name:"Chevron",        color:PAL[1], data:[94,112,148,140,132,128,130] },
+          { name:"ConocoPhillips", color:PAL[2], data:[22,28,38,36,34,32,33] },
+          { name:"Petrobras (BR)", color:PAL[3], data:[68,82,104,98,92,88,90] },
+          { name:"Pemex (MX)",     color:PAL[4], data:[48,52,62,58,56,54,55] },
+          { name:"Others",         color:PAL[5], data:[88,98,124,118,112,108,110] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas O&G Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"US Oil Production (M bbl/day)", type:"bar",
+            labels:["2020","2021","2022","2023","2024","2025E"],
+            series:[{name:"M bbl/day",colors:PAL,data:[11.3,11.2,12.6,13.2,13.4,13.6]}],
+            xFmt:v=>v+"M", ttFmt:(s,v)=>s+": "+v+"M bbl/day" },
+          { title:"Americas Major O&G Revenue ($B)", type:"line", rangeAware:true,
+            series:[
+              {name:"ExxonMobil",color:PAL[0],data:[180,210,272,258,246,238,242]},
+              {name:"Chevron",   color:PAL[1],data:[94,112,148,140,132,128,130]},
+            ],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Americas O&G CapEx 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["ExxonMobil","Chevron","ConocoPhillips","Petrobras","EOG"],
+            series:[{name:"$B",colors:PAL,data:[28,16,11,14,6]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Shale Production Share 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Permian","Eagle Ford","Bakken","DJ Basin","Anadarko"],
+            series:[{name:"Share %",colors:PAL,data:[44,16,14,8,6]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+    },
+  },
+
+  /* ── Public Sector ── */
+  public: {
+    label:"Public Sector",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Expenditure 2025E", val:()=>"$82B",         sub:()=>({txt:"▲ +8.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Growth",            val:()=>"▲ +8.4%",      sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-fast",  label:"GDP Share",         val:()=>"34%",          sub:()=>({txt:"Public spend % GDP",cls:"neu"}) },
+          { id:"kpi-4",     label:"Focus",             val:()=>"Infrastructure",sub:()=>({txt:"Infrastructure focus",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Infrastructure", color:PAL[0], data:[8,10,12,14,16,19,22] },
+          { name:"Education",      color:PAL[1], data:[6,7,8,8,9,10,11] },
+          { name:"Defense",        color:PAL[2], data:[5,6,6,7,7,8,9] },
+          { name:"Healthcare",     color:PAL[3], data:[4,5,5,6,7,8,9] },
+          { name:"Social Welfare", color:PAL[4], data:[3,4,5,5,6,7,8] },
+          { name:"Admin/Other",    color:PAL[5], data:[18,20,22,24,28,30,33] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Public Expenditure ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"VN Budget Allocation 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Admin/Other","Infrastructure","Education","Defense","Healthcare","Social"],
+            series:[{name:"Share %",colors:PAL,data:[36,23,12,10,10,9]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Vietnam Public Debt (% GDP)", type:"line", rangeAware:true,
+            series:[{name:"Debt/GDP %",color:PAL[0],data:[55,43,41,38,37,38,39]}],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"FDI Inflows ($B)", type:"bar", rangeAware:true,
+            series:[{name:"FDI $B",color:PAL[0],data:[19.1,19.7,22.4,18.0,25.4,28.0,30.5]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"SOE Revenue as % GDP", type:"bar", rangeAware:true,
+            series:[{name:"SOE/GDP %",color:PAL[0],data:[28,26,25,24,23,22,21]}],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"Expenditure 2025E", val:()=>"$620B",       sub:()=>({txt:"▲ +7.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Most Efficient",    val:()=>"Singapore",   sub:()=>({txt:"Singapore most efficient",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",            val:()=>"▲ +7.2%",     sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Trend",             val:()=>"Digital Gov", sub:()=>({txt:"Digital gov push",cls:"up"}) },
+        ],
+        series:[
+          { name:"Indonesia",  color:PAL[0], data:[186,198,218,224,238,254,272] },
+          { name:"Thailand",   color:PAL[1], data:[88,92,104,108,116,124,132] },
+          { name:"Malaysia",   color:PAL[2], data:[68,72,82,84,88,94,100] },
+          { name:"Philippines",color:PAL[3], data:[52,58,68,72,78,84,90] },
+          { name:"Vietnam",    color:PAL[4], data:[40,46,52,58,64,72,82] },
+          { name:"Singapore",  color:PAL[5], data:[52,56,62,66,72,80,90] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Government Expenditure ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"SEA Gov Debt/GDP % 2025E", type:"bar", indexAxis:"y",
+            labels:["Singapore","Malaysia","Thailand","Philippines","Indonesia","Vietnam"],
+            series:[{name:"Debt/GDP %",colors:PAL,data:[168,68,62,58,38,38]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"SEA Infrastructure Spend ($B)", type:"line", rangeAware:true,
+            series:[{name:"SEA Infra",color:PAL[0],data:[88,96,108,118,128,142,158]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Digital Gov Index 2025E (0-100)", type:"bar", indexAxis:"y",
+            labels:["Singapore","Malaysia","Thailand","Vietnam","Indonesia","Philippines"],
+            series:[{name:"Score",colors:PAL,data:[88,72,68,62,58,54]}],
+            xFmt:v=>v, ttFmt:(s,v)=>s+": "+v },
+          { title:"FDI as % GDP 2025E", type:"bar", indexAxis:"y",
+            labels:["Singapore","Cambodia","Vietnam","Malaysia","Philippines","Thailand"],
+            series:[{name:"FDI/GDP %",colors:PAL,data:[22,12,6,4,3,2]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"Expenditure 2025E", val:()=>"$8.2T",     sub:()=>({txt:"▲ +5.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Largest Spender",   val:()=>"China",     sub:()=>({txt:"China largest spender",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",            val:()=>"▲ +5.8%",   sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Model",             val:()=>"Infra-led", sub:()=>({txt:"Infrastructure-led",cls:"neu"}) },
+        ],
+        series:[
+          { name:"China",       color:PAL[0], data:[3.8,4.2,4.6,4.8,5.0,5.2,5.4] },
+          { name:"Japan",       color:PAL[1], data:[1.6,1.7,1.8,1.8,1.8,1.8,1.8] },
+          { name:"India",       color:PAL[2], data:[0.48,0.56,0.64,0.72,0.82,0.94,1.08] },
+          { name:"South Korea", color:PAL[3], data:[0.38,0.42,0.46,0.48,0.50,0.52,0.54] },
+          { name:"Australia",   color:PAL[4], data:[0.36,0.40,0.44,0.46,0.48,0.50,0.52] },
+          { name:"Others",      color:PAL[5], data:[0.28,0.32,0.36,0.38,0.40,0.44,0.48] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Government Expenditure ($T)", yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v.toFixed(2)+"T" },
+        metricCharts:[
+          { title:"APAC Gov Debt/GDP % 2025E", type:"bar", indexAxis:"y",
+            labels:["Japan","Singapore","China","India","S.Korea","Australia"],
+            series:[{name:"Debt/GDP %",colors:PAL,data:[262,168,88,84,48,52]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"China Fiscal Deficit (% GDP)", type:"line", rangeAware:true,
+            series:[{name:"China Deficit %",color:PAL[0],data:[3.6,3.2,2.8,3.8,4.0,3.6,3.4]}],
+            yFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"Infrastructure Spend 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["China","India","Japan","S.Korea","Australia"],
+            series:[{name:"$B",colors:PAL,data:[1800,240,82,62,48]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"SOE Share of Economy (% GDP) 2025E", type:"bar", indexAxis:"y",
+            labels:["China","Vietnam","Malaysia","Singapore","Thailand","India"],
+            series:[{name:"SOE/GDP %",colors:PAL,data:[28,24,22,18,14,8]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"Expenditure 2025E", val:()=>"€8.6T",    sub:()=>({txt:"▲ +3.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Largest Spender",   val:()=>"Germany",       sub:()=>({txt:"Germany largest EU",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",            val:()=>"▲ +3.8%",       sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Trend",             val:()=>"Green Push",    sub:()=>({txt:"Green transition push",cls:"up"}) },
+        ],
+        series:[
+          { name:"Germany",color:PAL[0], data:[1.42,1.48,1.56,1.62,1.68,1.74,1.80] },
+          { name:"France", color:PAL[1], data:[1.28,1.34,1.40,1.46,1.52,1.58,1.64] },
+          { name:"UK",     color:PAL[2], data:[1.10,1.18,1.24,1.28,1.32,1.36,1.40] },
+          { name:"Italy",  color:PAL[3], data:[0.84,0.88,0.92,0.96,1.00,1.04,1.08] },
+          { name:"Spain",  color:PAL[4], data:[0.52,0.56,0.60,0.64,0.68,0.72,0.76] },
+          { name:"Others", color:PAL[5], data:[2.24,2.36,2.48,2.58,2.68,2.76,2.84] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Government Expenditure (€T)", yFmt:v=>"€"+v+"T", ttFmt:(s,v)=>s+": €"+v.toFixed(2)+"T" },
+        metricCharts:[
+          { title:"EU Gov Debt/GDP % 2025E", type:"bar", indexAxis:"y",
+            labels:["Greece","Italy","France","Spain","Germany","Netherlands"],
+            series:[{name:"Debt/GDP %",colors:PAL,data:[162,140,112,106,64,48]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Defense Spend ($B)", type:"line", rangeAware:true,
+            series:[{name:"NATO EU members",color:PAL[0],data:[220,230,252,282,320,360,400]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Green Transition CapEx 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["Germany","France","UK","Spain","Netherlands","Italy"],
+            series:[{name:"$B",colors:PAL,data:[82,68,54,44,38,36]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Digital Gov Readiness 2025E (0-100)", type:"bar", indexAxis:"y",
+            labels:["Denmark","Finland","Estonia","Netherlands","Austria","France"],
+            series:[{name:"Score",colors:PAL,data:[92,90,88,86,82,80]}],
+            xFmt:v=>v, ttFmt:(s,v)=>s+": "+v },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Expenditure 2025E", val:()=>"$8.8T",     sub:()=>({txt:"▲ +4.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Largest Spender",   val:()=>"USA",       sub:()=>({txt:"US largest spender",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",            val:()=>"▲ +4.2%",   sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Profile",           val:()=>"Defense",   sub:()=>({txt:"Defense-heavy budget",cls:"neu"}) },
+        ],
+        series:[
+          { name:"USA",       color:PAL[0], data:[6.6,6.8,7.0,7.2,7.4,7.6,7.8] },
+          { name:"Canada",    color:PAL[1], data:[0.58,0.62,0.66,0.70,0.74,0.78,0.82] },
+          { name:"Brazil",    color:PAL[2], data:[0.48,0.52,0.56,0.60,0.64,0.68,0.72] },
+          { name:"Mexico",    color:PAL[3], data:[0.28,0.30,0.32,0.34,0.36,0.38,0.40] },
+          { name:"Argentina", color:PAL[4], data:[0.12,0.14,0.12,0.12,0.14,0.14,0.14] },
+          { name:"Others",    color:PAL[5], data:[0.08,0.10,0.12,0.12,0.12,0.14,0.14] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Government Expenditure ($T)", yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v.toFixed(2)+"T" },
+        metricCharts:[
+          { title:"US Budget Allocation 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Medicare/Medicaid","Other","Social Security","Defense","Interest"],
+            series:[{name:"Share %",colors:PAL,data:[24,28,21,14,13]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"US Federal Debt ($T)", type:"line", rangeAware:true,
+            series:[{name:"US Debt $T",color:PAL[0],data:[27,28.4,30.9,33.2,36.4,38.8,41.4]}],
+            yFmt:v=>"$"+v+"T", ttFmt:(s,v)=>s+": $"+v+"T" },
+          { title:"US Infrastructure Spend ($B)", type:"bar", rangeAware:true,
+            series:[{name:"Infra $B",color:PAL[0],data:[280,340,420,480,520,580,640]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Americas Defense Budget 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["USA","Canada","Brazil","Colombia","Mexico"],
+            series:[{name:"$B",colors:PAL,data:[886,24,12,5,8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+    },
+  },
+
+  /* ── Seafood ── */
+  seafood: {
+    label:"Seafood & Aquaculture",
+    regions:{
+      vietnam:{
+        kpis:[
+          { id:"kpi-total", label:"Exports 2025E",  val:()=>"$10.2B",  sub:()=>({txt:"▲ +8.4% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Global Rank",    val:()=>"#3",      sub:()=>({txt:"#3 global seafood exporter",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +8.4%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Top Product",    val:()=>"Shrimp",  sub:()=>({txt:"Shrimp #1 product",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Shrimp",        color:PAL[0], data:[3.6,3.9,4.3,3.8,4.0,4.4,4.9] },
+          { name:"Pangasius",     color:PAL[1], data:[1.6,1.8,2.4,2.1,2.2,2.4,2.6] },
+          { name:"Tuna",          color:PAL[2], data:[0.7,0.8,1.0,0.9,0.9,1.0,1.1] },
+          { name:"Squid/Octopus", color:PAL[3], data:[0.5,0.6,0.7,0.6,0.7,0.8,0.9] },
+          { name:"Other Seafood", color:PAL[4], data:[0.8,0.9,1.1,1.0,1.1,1.2,1.4] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Vietnam Seafood Export Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"Top Export Destinations 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["USA","Japan","China","EU","S.Korea"],
+            series:[{name:"$B",colors:PAL,data:[2.2,1.8,1.6,1.4,0.8]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"VN Seafood Exports by Product ($B)", type:"line", rangeAware:true,
+            series:[
+              {name:"Shrimp",    color:PAL[0],data:[3.6,3.9,4.3,3.8,4.0,4.4,4.9]},
+              {name:"Pangasius", color:PAL[1],data:[1.6,1.8,2.4,2.1,2.2,2.4,2.6]},
+            ],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"VN Seafood Company Revenue 2025E ($M)", type:"bar", indexAxis:"y",
+            labels:["Vinh Hoan","Minh Phu","Sao Ta","Stapimex","Camimex"],
+            series:[{name:"$M",colors:PAL,data:[480,420,180,140,120]}],
+            xFmt:v=>"$"+v+"M", ttFmt:(s,v)=>s+": $"+v+"M" },
+          { title:"VN Aquaculture Area 2025E ('000 ha)", type:"bar",
+            labels:["Shrimp","Pangasius","Oyster/Clam","Other","Seaweed"],
+            series:[{name:"000 ha",colors:PAL,data:[740,240,80,48,12]}],
+            xFmt:v=>v+"K ha", ttFmt:(s,v)=>s+": "+v+"K ha" },
+        ],
+      },
+      sea:{
+        kpis:[
+          { id:"kpi-total", label:"Exports 2025E",  val:()=>"$42B",     sub:()=>({txt:"▲ +6.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Processor",  val:()=>"Thailand", sub:()=>({txt:"Thailand #1 processor",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +6.8%",  sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Global Share",   val:()=>"30%",      sub:()=>({txt:"ASEAN = 30% global",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Thailand",    color:PAL[0], data:[10.2,10.8,11.6,11.2,11.4,12.0,12.8] },
+          { name:"Vietnam",     color:PAL[1], data:[8.8,9.4,10.8,9.4,9.8,10.4,11.2] },
+          { name:"Indonesia",   color:PAL[2], data:[5.2,5.6,6.2,6.0,6.2,6.6,7.2] },
+          { name:"Philippines", color:PAL[3], data:[2.4,2.6,3.0,2.8,3.0,3.2,3.6] },
+          { name:"Myanmar",     color:PAL[4], data:[1.8,1.8,1.6,1.4,1.6,1.8,2.0] },
+          { name:"Malaysia",    color:PAL[5], data:[1.6,1.8,2.0,1.8,2.0,2.2,2.4] },
+        ],
+        mainChart:{ type:"stackedBar", title:"SE Asia Seafood Export Revenue ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(1)+"B" },
+        metricCharts:[
+          { title:"SEA Seafood Production 2025E (MT)", type:"bar", indexAxis:"y",
+            labels:["Indonesia","Vietnam","Philippines","Thailand","Myanmar"],
+            series:[{name:"MT",colors:PAL,data:[7.2,4.8,2.6,1.8,1.4]}],
+            xFmt:v=>v+" MT", ttFmt:(s,v)=>s+": "+v+" MT" },
+          { title:"SEA Seafood Export Growth (%)", type:"line", rangeAware:true,
+            series:[
+              {name:"Thailand",color:PAL[0],data:[2,6,7,-3,2,5,6]},
+              {name:"Vietnam", color:PAL[1],data:[2,7,15,-13,4,6,8]},
+            ],
+            yFmt:v=>(v>=0?"+":"")+v+"%", ttFmt:(s,v)=>s+": "+(v>=0?"+":"")+v+"%" },
+          { title:"SEA Aquaculture Output 2025E (MT)", type:"bar", indexAxis:"y",
+            labels:["China(ref)","Indonesia","Vietnam","Philippines","Thailand"],
+            series:[{name:"MT",colors:PAL,data:[62,7.2,4.8,2.6,1.8]}],
+            xFmt:v=>v+" MT", ttFmt:(s,v)=>s+": "+v+" MT" },
+          { title:"Top SEA Shrimp Exporters 2025E ($B)", type:"bar", indexAxis:"y",
+            labels:["Vietnam","Thailand","Indonesia","India(ref)","Ecuador(ref)"],
+            series:[{name:"$B",colors:PAL,data:[4.4,3.6,2.8,6.2,5.4]}],
+            xFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+      apac:{
+        kpis:[
+          { id:"kpi-total", label:"Market 2025E",   val:()=>"$180B",   sub:()=>({txt:"▲ +5.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Dominant",       val:()=>"China",   sub:()=>({txt:"China 60% of APAC",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +5.2%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Top Importer",   val:()=>"Japan",   sub:()=>({txt:"Japan #1 importer APAC",cls:"neu"}) },
+        ],
+        series:[
+          { name:"China",      color:PAL[0], data:[68,74,82,88,94,102,112] },
+          { name:"Japan",      color:PAL[1], data:[16,16,16,15,15,15,15] },
+          { name:"India",      color:PAL[2], data:[8,9,10,11,12,14,16] },
+          { name:"South Korea",color:PAL[3], data:[6,7,7,8,8,9,9] },
+          { name:"Australia",  color:PAL[4], data:[3,3,4,4,4,5,5] },
+          { name:"SEA",        color:PAL[5], data:[22,24,28,28,30,32,36] },
+        ],
+        mainChart:{ type:"stackedBar", title:"APAC Seafood Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"APAC Per Capita Consumption 2025E (kg)", type:"bar", indexAxis:"y",
+            labels:["Japan","S.Korea","China","Vietnam","Australia","Indonesia"],
+            series:[{name:"kg/yr",colors:PAL,data:[62,48,38,32,22,18]}],
+            xFmt:v=>v+" kg", ttFmt:(s,v)=>s+": "+v+" kg" },
+          { title:"China Seafood Production (MT)", type:"line", rangeAware:true,
+            series:[
+              {name:"China Aquaculture",color:PAL[0],data:[52,54,56,58,60,62,64]},
+              {name:"Wild Catch",       color:PAL[1],data:[14,14,13,13,12,12,11]},
+            ],
+            yFmt:v=>v+" MT", ttFmt:(s,v)=>s+": "+v+" MT" },
+          { title:"Japan Seafood Import Sources 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["China","Chile","Russia","Norway","Vietnam","Others"],
+            series:[{name:"Share %",colors:PAL,data:[22,18,14,12,8,26]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"APAC Fish Meal Price ($/MT)", type:"bar", rangeAware:true,
+            series:[{name:"Fish Meal $/MT",color:PAL[0],data:[1100,1400,1800,1600,1500,1450,1400]}],
+            yFmt:v=>"$"+v, ttFmt:(s,v)=>s+": $"+v+"/MT" },
+        ],
+      },
+      europe:{
+        kpis:[
+          { id:"kpi-total", label:"Market 2025E",   val:()=>"€52B",  sub:()=>({txt:"▲ +4.2% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Producer",   val:()=>"Norway",     sub:()=>({txt:"Norway #1 salmon",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +4.2%",    sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"EU Share",       val:()=>"20%",        sub:()=>({txt:"EU = 20% global imports",cls:"neu"}) },
+        ],
+        series:[
+          { name:"Norway", color:PAL[0], data:[14,15,16,17,18,19,20] },
+          { name:"Spain",  color:PAL[1], data:[6,6,7,7,7,8,8] },
+          { name:"Denmark",color:PAL[2], data:[4,4,5,5,5,5,6] },
+          { name:"France", color:PAL[3], data:[4,4,4,5,5,5,5] },
+          { name:"UK",     color:PAL[4], data:[3,3,4,4,4,4,5] },
+          { name:"Others", color:PAL[5], data:[7,8,8,9,9,10,10] },
+        ],
+        mainChart:{ type:"stackedBar", title:"European Seafood Market (€B)", yFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"EU Seafood Consumption 2025E (kg/capita)", type:"bar", indexAxis:"y",
+            labels:["Portugal","Spain","France","Italy","Denmark","Germany"],
+            series:[{name:"kg/yr",colors:PAL,data:[52,44,36,32,28,14]}],
+            xFmt:v=>v+" kg", ttFmt:(s,v)=>s+": "+v+" kg" },
+          { title:"Norway Salmon Export (€B)", type:"line", rangeAware:true,
+            series:[{name:"Norway Salmon",color:PAL[0],data:[9.2,10.4,12.2,11.8,12.4,13.6,14.8]}],
+            yFmt:v=>"€"+v+"B", ttFmt:(s,v)=>s+": €"+v+"B" },
+          { title:"EU Seafood Import Sources 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Norway","Iceland","Morocco","Vietnam","Ecuador","Others"],
+            series:[{name:"Share %",colors:PAL,data:[32,12,10,8,6,32]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"EU Aquaculture by Species 2025E (MT)", type:"bar", indexAxis:"y",
+            labels:["Mussels","Salmon","Oysters","Sea Bass","Carp"],
+            series:[{name:"MT (000)",colors:PAL,data:[320,280,120,80,60]}],
+            xFmt:v=>v+"K MT", ttFmt:(s,v)=>s+": "+v+"K MT" },
+        ],
+      },
+      americas:{
+        kpis:[
+          { id:"kpi-total", label:"Market 2025E",   val:()=>"$62B",    sub:()=>({txt:"▲ +4.8% YoY 2025E",cls:"up"}) },
+          { id:"kpi-top",   label:"Top Importer",   val:()=>"USA",     sub:()=>({txt:"USA #1 importer",cls:"neu"}) },
+          { id:"kpi-fast",  label:"Growth",         val:()=>"▲ +4.8%", sub:()=>({txt:"YoY 2025E",cls:"up"}) },
+          { id:"kpi-4",     label:"Top Species",    val:()=>"Pollock", sub:()=>({txt:"Alaska Pollock dominant",cls:"neu"}) },
+        ],
+        series:[
+          { name:"USA",    color:PAL[0], data:[28,30,32,33,34,36,38] },
+          { name:"Canada", color:PAL[1], data:[5,5,6,6,6,7,7] },
+          { name:"Chile",  color:PAL[2], data:[6,7,8,8,9,9,10] },
+          { name:"Peru",   color:PAL[3], data:[4,4,5,5,5,6,6] },
+          { name:"Brazil", color:PAL[4], data:[3,3,4,4,4,4,5] },
+          { name:"Others", color:PAL[5], data:[2,2,2,3,3,3,3] },
+        ],
+        mainChart:{ type:"stackedBar", title:"Americas Seafood Market ($B)", yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v.toFixed(0)+"B" },
+        metricCharts:[
+          { title:"US Seafood Import Sources 2025E (%)", type:"bar", indexAxis:"y",
+            labels:["Canada","Chile","Indonesia","Vietnam","India","Others"],
+            series:[{name:"Share %",colors:PAL,data:[18,14,12,10,8,38]}],
+            xFmt:v=>v+"%", ttFmt:(s,v)=>s+": "+v+"%" },
+          { title:"US Seafood Trade ($B)", type:"line", rangeAware:true,
+            series:[
+              {name:"Imports",color:PAL[0],data:[22,24,26,26,28,30,32]},
+              {name:"Exports",color:PAL[1],data:[6,6,7,7,7,8,8]},
+            ],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+          { title:"Alaska Pollock Quota (M MT)", type:"bar",
+            labels:["2020","2021","2022","2023","2024","2025E"],
+            series:[{name:"M MT",colors:PAL,data:[1.26,1.36,1.38,1.32,1.34,1.36]}],
+            xFmt:v=>v+" M MT", ttFmt:(s,v)=>s+": "+v+" M MT" },
+          { title:"Chile Salmon Export ($B)", type:"bar", rangeAware:true,
+            series:[{name:"Chile Salmon $B",color:PAL[0],data:[4.2,4.8,6.2,5.8,6.0,6.6,7.2]}],
+            yFmt:v=>"$"+v+"B", ttFmt:(s,v)=>s+": $"+v+"B" },
+        ],
+      },
+    },
+  },
+
+};
+
+/* ════════════════════════════════════════════
+   INDUSTRY DETECTION
+════════════════════════════════════════════ */
+const INDUSTRY_KEYWORDS = {
+  banking: {
+    short:["vcb","bidv","acb","mbb","tcb","vpb","ctg","nim","npl","ldr","sbv"],
+    long: ["ngân hàng","vietcombank","vietinbank","techcombank","vpbank","mbbank","banking","credit growth","tăng trưởng tín dụng","nợ xấu","lãi suất","ngân hàng nhà nước","net interest margin","loan-to-deposit","casa ratio","capital adequacy"],
+  },
+  retail: {
+    short:["mwg","frt","bhx"],
+    long: ["retail","bán lẻ","convenience store","supermarket","hypermarket","winmart","circle k","family mart","thegioididong","fpt retail","central retail","masan consumer","saigon co.op","coopmart","shopee","lazada","tiki","ecommerce","e-commerce","thương mại điện tử","grocery","bách hóa xanh","chuỗi bán lẻ","siêu thị"],
+  },
+  fnb: {
+    short:["sab","hbc","kdc","vnm"],
+    long: ["food","beverage","restaurant","f&b","food & beverage","cafe","coffee","beer","thức ăn","đồ uống","nhà hàng","chuỗi cafe","chuỗi ăn uống","thực phẩm","highlands","phúc long","the coffee house","vinamilk","habeco","sabeco","tiger beer","bia việt nam","quick service","qsr","fast food","casual dining","food delivery","grabfood","shopeefood","trung nguyên"],
+  },
+  realestate: {
+    short:["vhm","nlg","khd","dlg","hdg"],
+    long: ["real estate","bất động sản","property","apartment","villa","townhouse","condominium","office space","industrial park","khu công nghiệp","căn hộ","đất nền","chung cư","vinhomes","novaland","khang điền","nam long","dat xanh","absorption rate","new supply","asking price","giá bán","thị trường bds","thị trường địa ốc","nhà ở","bds","cho thuê văn phòng","rental yield","khu đô thị"],
+  },
+  fintech: {
+    short:["p2p"],
+    long: ["fintech","payments","insurtech","wealthtech","regtech","e-wallet","ví điện tử","momo","zalopay","vnpay","stripe","paypal","peer-to-peer","digital banking","open banking","neobank","buy now pay later","bnpl","digital payment"],
+  },
+  cloud: {
+    short:["aws","gcp","saas","paas","iaas"],
+    long: ["cloud","azure","google cloud","alibaba cloud","hyperscaler","kubernetes","serverless","gen ai","genai","llm","ai infrastructure","data center","trung tâm dữ liệu"],
+  },
+  mobility: {
+    short: ["evs","ev","ridehail","maas","gojek","grab","uber","lyft","aapl","tsla"],
+    long: ["mobility","ride-hailing","ride sharing","ridesharing","electric vehicle","autonomous vehicle","self-driving","logistics","last mile","fleet","public transit","ride-hail","micro-mobility","e-scooter","car sharing","carsharing","vận tải","giao thông","xe điện","taxi công nghệ","di chuyển","bike sharing","grab car","be app","xanh sm","vinfast","tesla","byd","two-wheeler","motorbike rental","transportation","urban mobility"],
+  },
+  oil: {
+    short: ["opec","lng","btu","wti","brent","pvn","pvd","pvs","bsr"],
+    long: ["oil","gas","petroleum","crude","refinery","upstream","downstream","midstream","fossil fuel","hydrocarbon","lpg","natural gas","offshore","onshore","drilling","oilfield","energy transition","petrovietnam","dầu khí","dầu thô","khí đốt","xăng dầu","lọc dầu","thăm dò khai thác","tài nguyên","pvep","pv gas","plx"],
+  },
+  public: {
+    short: ["gdp","imf","oecd","wto","wb","oda","fdi","soe"],
+    long: ["public sector","government","state-owned","government spending","fiscal policy","public expenditure","infrastructure","defense","healthcare spending","education spending","social welfare","tax revenue","public debt","sovereign","ministry","khu vực công","ngân sách nhà nước","chi tiêu công","doanh nghiệp nhà nước","đầu tư công","cơ sở hạ tầng","ngành công","chính phủ","bộ","tỉnh","municipal"],
+  },
+  seafood: {
+    short: ["fmc","vhc","mpc","ido","anh","acl","idg"],
+    long: ["seafood","aquaculture","fishery","fisheries","shrimp","pangasius","catfish","tuna","salmon","tilapia","fish processing","marine","fishing","hải sản","thủy sản","nuôi trồng thủy sản","tôm","cá tra","cá basa","cá ngừ","xuất khẩu thủy sản","vĩnh hoàn","minh phú","biển việt nam","mekong delta seafood","frozen seafood"],
+  },
+};
+
+function detectIndustry(queryText, responseText) {
+  const q = queryText.toLowerCase();
+  const r = (responseText || "").toLowerCase();
+
+  // Score query text only
+  const queryScores = {};
+  for (const [ind, kws] of Object.entries(INDUSTRY_KEYWORDS)) {
+    queryScores[ind] = 0;
+    for (const k of kws.short) { if (new RegExp("\\b" + k + "\\b").test(q)) queryScores[ind] += 4; }
+    for (const k of kws.long)  { if (q.includes(k)) queryScores[ind] += 2; }
+  }
+  const bestQ = Object.entries(queryScores).sort((a, b) => b[1] - a[1])[0];
+  // Query wins immediately if any keyword matched
+  if (bestQ[1] >= 2) return bestQ[0];
+
+  // Fallback to response text ONLY if response has a very strong signal (score ≥ 4)
+  // — prevents one stray keyword in a long response from hijacking the dashboard
+  const respScores = {};
+  for (const [ind, kws] of Object.entries(INDUSTRY_KEYWORDS)) {
+    respScores[ind] = 0;
+    for (const k of kws.short) { if (new RegExp("\\b" + k + "\\b").test(r)) respScores[ind] += 2; }
+    for (const k of kws.long)  { if (r.includes(k)) respScores[ind] += 1; }
+  }
+  const bestR = Object.entries(respScores).sort((a, b) => b[1] - a[1])[0];
+  // Require score ≥ 4 AND clear winner (2nd place must be at least 2 points behind)
+  const sorted = Object.entries(respScores).sort((a, b) => b[1] - a[1]);
+  const margin = sorted[0][1] - (sorted[1]?.[1] || 0);
+  if (bestR[1] >= 4 && margin >= 2) return bestR[0];
+
+  // No confident match — keep current dashboard, return activeIndustry
+  return activeIndustry;
+}
+
+/* ════════════════════════════════════════════
+   CHART STATE & HELPERS
+════════════════════════════════════════════ */
+let activeRange    = "5y";
+let activeRegion   = "vietnam";
+let activeIndustry = "global";
+let stackInst      = null;
+let mcInst         = [null,null,null,null];
+
+function getSlice(series, range) {
+  const n = series[0].data.length;
+  let from = 0;
+  if (range === "5y") from = Math.max(0, n-5);
+  if (range === "3y") from = Math.max(0, n-3);
+  if (range === "1y") from = Math.max(0, n-2); // current year + forecast
+  const yearNums = YEARS.slice(from);
+  const forecastFrom = yearNums.indexOf(2026); // -1 if not in range
+  const years = yearNums.map((y,i) => forecastFrom >= 0 && i >= forecastFrom ? y+"F" : y);
+  return { years, data: series.map(s=>({...s, data:s.data.slice(from)})), forecastFrom };
+}
+
+/* ── Main stacked/grouped bar chart ── */
+function buildStackChart(industry, range) {
+  const db = INDUSTRY_DB[industry];
+  const rd = db.regions ? (db.regions[activeRegion] || db.regions.vietnam) : db;
+  const { years, data, forecastFrom } = getSlice(rd.series, range);
+  const cfg = rd.mainChart;
+  const stacked = cfg.type !== "groupedBar";
+
+  if (stackInst) stackInst.destroy();
+  stackInst = new Chart(document.getElementById("stackChart"), {
+    type:"bar",
+    data:{ labels:years, datasets:data.map(s=>({
+        label:s.name, data:s.data,
+        backgroundColor: s.data.map((_,i) => forecastFrom >= 0 && i >= forecastFrom ? s.color+"44" : s.color+"cc"),
+        borderColor: s.data.map((_,i) => forecastFrom >= 0 && i >= forecastFrom ? s.color+"aa" : s.color),
+        borderWidth: s.data.map((_,i) => forecastFrom >= 0 && i >= forecastFrom ? 2 : 1),
+        borderDash: undefined,
+      })) },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>" "+cfg.ttFmt(c.dataset.label,c.parsed.y)}} },
+      scales:{
+        x:{ stacked, ticks:{color:"#888",font:{size:11}}, grid:{color:"#2a1a1a"} },
+        y:{ stacked, ticks:{color:"#888",font:{size:11},callback:v=>cfg.yFmt(v)}, grid:{color:"#2a1a1a"} }
+      }
+    }
+  });
+
+  document.getElementById("stackLegend").innerHTML = data.map(s=>
+    `<div class="leg-item"><div class="leg-dot" style="background:${s.color}"></div><span>${s.name}</span></div>`
+  ).join("");
+
+  document.querySelector(".card-title").innerHTML = `
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/>
+    </svg> ${cfg.title}`;
+}
+
+/* ── 2×2 Metric charts ── */
+function buildMetricCharts(industry, range) {
+  const db = INDUSTRY_DB[industry];
+  const rd = db.regions ? (db.regions[activeRegion] || db.regions.vietnam) : db;
+  for (let i = 0; i < 4; i++) {
+    if (mcInst[i]) { mcInst[i].destroy(); mcInst[i] = null; }
+    const mc = rd.metricCharts[i];
+    const titleEl = document.getElementById("mc"+i+"t");
+    if (!mc) { if (titleEl) titleEl.textContent = ""; continue; }
+    if (titleEl) titleEl.textContent = mc.title;
+
+    let labels = mc.labels;
+    let series = mc.series;
+    let forecastFrom = -1;
+    if (mc.rangeAware) {
+      const sl = getSlice(mc.series, range);
+      labels = sl.years.map(String);
+      series = sl.data;
+      forecastFrom = sl.forecastFrom;
+    }
+
+    const isLine  = mc.type === "line";
+    const isHoriz = mc.indexAxis === "y";
+
+    mcInst[i] = new Chart(document.getElementById("mc"+i), {
+      type: isLine ? "line" : "bar",
+      data:{
+        labels,
+        datasets: series.map(s => isLine ? {
+          label:s.name, data:s.data,
+          borderColor:s.color, backgroundColor:"transparent",
+          borderWidth:2, pointRadius:2.5, tension:0.3, fill:false,
+          segment: forecastFrom >= 0 ? {
+            borderDash: ctx => ctx.p0DataIndex >= forecastFrom - 1 ? [6,3] : undefined,
+            borderColor: ctx => ctx.p0DataIndex >= forecastFrom - 1 ? s.color+"aa" : s.color,
+          } : undefined,
+          pointBackgroundColor: s.data.map((_,i) => forecastFrom >= 0 && i >= forecastFrom ? "transparent" : s.color),
+          pointBorderColor: s.color,
+          pointBorderWidth: s.data.map((_,i) => forecastFrom >= 0 && i >= forecastFrom ? 2 : 1),
+        } : {
+          label:s.name, data:s.data,
+          backgroundColor: s.colors ? s.colors.map(c=>c+"cc") : Array(s.data.length).fill(s.color+"cc"),
+          borderColor:     s.colors ? s.colors                : Array(s.data.length).fill(s.color),
+          borderWidth:1,
+        })
+      },
+      options:{
+        indexAxis: mc.indexAxis || "x",
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{
+            display: isLine && series.length > 1,
+            position:"top",
+            labels:{ color:"#888", font:{size:9}, boxWidth:8, padding:4 }
+          },
+          tooltip:{ callbacks:{ label:ctx=>{
+            const v = isHoriz ? ctx.parsed.x : ctx.parsed.y;
+            return " "+mc.ttFmt(ctx.dataset.label, v);
+          }}}
+        },
+        scales:{
+          x:{ stacked:!!mc.stacked, ticks:{color:"#888",font:{size:9},callback:!isHoriz?undefined:v=>mc.xFmt?mc.xFmt(v):v}, grid:{color:"#2a1a1a"} },
+          y:{ stacked:!!mc.stacked, ticks:{color:"#888",font:{size:9},callback:isHoriz?undefined:v=>mc.yFmt?mc.yFmt(v):v}, grid:{color:"#2a1a1a"} }
+        }
+      }
+    });
+  }
+}
+
+/* ── KPI cards ── */
+function updateKPIs(industry, range) {
+  const db = INDUSTRY_DB[industry];
+  const rd = db.regions ? (db.regions[activeRegion] || db.regions.vietnam) : db;
+  const { data } = getSlice(rd.series, range);
+  rd.kpis.forEach(k => {
+    const valEl = document.getElementById(k.id);
+    const subEl = document.getElementById(k.id+"-sub");
+    if (!valEl) return;
+    valEl.textContent = typeof k.val==="function" ? k.val(data) : k.val;
+    const s = k.sub(data);
+    if (subEl) { subEl.textContent=s.txt; subEl.className="kpi-sub "+s.cls; }
+    const labelEl = valEl.parentElement.querySelector(".kpi-label");
+    if (labelEl) labelEl.lastChild.textContent = " "+k.label;
+  });
+}
+
+/* ── Dashboard title ── */
+function updateDashTitle(industry) {
+  document.querySelector(".dash-title").innerHTML = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" style="flex-shrink:0">
+      <circle cx="12" cy="12" r="10"/><path d="M12 8l1.5 3H17l-2.7 2 1 3L12 14.5 8.7 16l1-3L7 11h3.5z"/>
+    </svg>
+    Old Trafford · ${INDUSTRY_DB[industry].label}`;
+}
+
+/* ── Switch whole dashboard ── */
+function switchDashboard(industry, range) {
+  activeIndustry = industry;
+  updateDashTitle(industry);
+  buildStackChart(industry, range);
+  buildMetricCharts(industry, range);
+  updateKPIs(industry, range);
+}
+
+function setRange(btn, range) {
+  document.querySelectorAll(".ctrl-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  activeRange = range;
+  switchDashboard(activeIndustry, range);
+}
+
+document.querySelectorAll("[data-region]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-region]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeRegion = btn.dataset.region;
+    switchDashboard(activeIndustry, activeRange);
+  });
+});
+
+/* ════════════════════════════════════════════
+   CHAT
+════════════════════════════════════════════ */
+/* ── Routing: local dev uses proxy.py; anywhere else calls AgentBase directly ── */
+const AGENT_URL  = "https://endpoint-7b7b3a4d-45fc-43de-a69c-a9a37390fca3.agentbase-runtime.aiplatform.vngcloud.vn/invocations";
+const LOCAL_PROXY = "http://localhost:8000/proxy";
+const IS_LOCAL   = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+const ENDPOINT   = IS_LOCAL ? LOCAL_PROXY : AGENT_URL;
+const USER_ID    = "khang";
+const SESSION_ID = "magic-" + Date.now();
+let busy = false;
+
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+}
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); }
+}
+function esc(t) {
+  return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+          .replace(/^#{1,3} (.+)/gm,"<strong>$1</strong>");
+}
+function setLoading(v) {
+  busy = v;
+  document.getElementById("send").disabled  = v;
+  document.getElementById("input").disabled = v;
+}
+
+async function sendText(msg, _retryCount = 0) {
+  if (busy) return;
+  const inp  = document.getElementById("input");
+  const text = (msg !== undefined ? msg : inp.value).trim();
+  if (!text) return;
+  if (_retryCount === 0) { inp.value = ""; inp.style.height = "auto"; addMsg("user", text); }
+  setLoading(true);
+
+  const typing = addMsg("agent typing",
+    `Đang nghiên cứu<div class="dots"><span></span><span></span><span></span></div>`, true);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 300_000); // 5-min client-side limit
+
+  try {
+    const res  = await fetch(ENDPOINT, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "X-GreenNode-AgentBase-User-Id":    USER_ID,
+        "X-GreenNode-AgentBase-Session-Id": SESSION_ID,
+      },
+      body: JSON.stringify({ message: text }),
+    });
+    clearTimeout(timer);
+    const data = await res.json();
+    typing.remove();
+
+    if (data.status === "success") {
+      addMsg("agent", data.response);
+      const detected = detectIndustry(text, data.response);
+      if (detected !== activeIndustry && INDUSTRY_DB[detected]) {
+        switchDashboard(detected, activeRange);
+        const dash = document.querySelector(".dash-body");
+        dash.style.transition = "opacity .3s";
+        dash.style.opacity = "0.4";
+        setTimeout(() => { dash.style.opacity = "1"; }, 350);
+      }
+    } else {
+      const errMsg = data.error || JSON.stringify(data);
+      const isTimeout = /timeout|timed out/i.test(errMsg);
+      addMsg("agent", null, true, errMsg, isTimeout ? text : null);
+    }
+  } catch (err) {
+    clearTimeout(timer);
+    typing.remove();
+    const isTimeout = err.name === "AbortError" || /timeout|timed out/i.test(err.message);
+    const isOffline = /failed to fetch|network/i.test(err.message);
+    const errMsg = isOffline
+      ? "Không kết nối được tới proxy. Kiểm tra proxy.py đang chạy chưa?"
+      : err.message;
+    addMsg("agent", null, true, errMsg, isTimeout || (_retryCount < 2) ? text : null);
+  }
+  setLoading(false);
+  document.getElementById("input").focus();
+}
+
+function addMsg(role, content, isHtml2, errDetail, retryText) {
+  const w = document.getElementById("welcome");
+  if (w) w.remove();
+  const chat = document.getElementById("chat");
+  const div  = document.createElement("div");
+  div.className = "msg " + role;
+  let bubble;
+  if (errDetail !== undefined) {
+    // error bubble with optional retry button
+    const retryBtn = retryText
+      ? `<button onclick="sendText(${JSON.stringify(retryText)},1)" style="margin-top:8px;padding:4px 12px;background:var(--red);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px">🔄 Thử lại</button>`
+      : "";
+    bubble = `<div class="bubble">❌ ${esc(errDetail)}${retryBtn}</div>`;
+  } else {
+    bubble = `<div class="bubble">${isHtml2 ? content : esc(content)}</div>`;
+  }
+  div.innerHTML = `<div class="av">${role === "user" ? "👤" : "⚽"}</div>${bubble}`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+/* ── INIT ── */
+switchDashboard("global", "5y");
+</script>
+</body>
+</html>
