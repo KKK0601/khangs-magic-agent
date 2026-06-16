@@ -46,13 +46,23 @@ class ProxyHandler(SimpleHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
 
+        # Extract user_id/session_id from body (supports text/plain from browser simple requests)
+        try:
+            parsed = json.loads(body)
+        except Exception:
+            parsed = {}
+        user_id = (self.headers.get("X-GreenNode-AgentBase-User-Id")
+                   or parsed.get("user_id", "khang"))
+        session_id = (self.headers.get("X-GreenNode-AgentBase-Session-Id")
+                      or parsed.get("session_id", "session-1"))
+
         req = urllib.request.Request(
             AGENT_URL,
             data=body,
             headers={
                 "Content-Type": "application/json",
-                "X-GreenNode-AgentBase-User-Id": self.headers.get("X-GreenNode-AgentBase-User-Id", "khang"),
-                "X-GreenNode-AgentBase-Session-Id": self.headers.get("X-GreenNode-AgentBase-Session-Id", "session-1"),
+                "X-GreenNode-AgentBase-User-Id": user_id,
+                "X-GreenNode-AgentBase-Session-Id": session_id,
             },
             method="POST",
         )
