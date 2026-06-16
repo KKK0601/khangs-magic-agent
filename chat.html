@@ -2848,11 +2848,11 @@ document.querySelectorAll("[data-region]").forEach(btn => {
 /* ════════════════════════════════════════════
    CHAT
 ════════════════════════════════════════════ */
-/* ── Routing: local dev uses proxy.py; anywhere else calls AgentBase directly ── */
-const AGENT_URL  = "https://endpoint-7b7b3a4d-45fc-43de-a69c-a9a37390fca3.agentbase-runtime.aiplatform.vngcloud.vn/invocations";
-const LOCAL_PROXY = "http://localhost:8000/proxy";
-const IS_LOCAL   = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
-const ENDPOINT   = IS_LOCAL ? LOCAL_PROXY : AGENT_URL;
+/* ── Routing: local dev uses local proxy; anywhere else uses public CORS proxy ── */
+const PUBLIC_PROXY = "https://endpoint-590186ac-68fc-4b09-9d53-e4723ca2757d.agentbase-runtime.aiplatform.vngcloud.vn/proxy";
+const LOCAL_PROXY  = "http://localhost:8000/proxy";
+const IS_LOCAL     = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+const ENDPOINT     = IS_LOCAL ? LOCAL_PROXY : PUBLIC_PROXY;
 const USER_ID    = "khang";
 const SESSION_ID = "magic-" + Date.now();
 let busy = false;

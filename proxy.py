@@ -21,6 +21,17 @@ class ProxyHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         print(f"  {args[0]} {args[1]}")
 
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"status":"ok"}')
+        else:
+            self.send_response(404)
+            self.end_headers()
+
     def do_OPTIONS(self):
         self.send_response(200)
         self._cors()
@@ -95,10 +106,9 @@ class ProxyHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("localhost", 8000), ProxyHandler)
-    print("=" * 56)
-    print("  Khang's Magic Agent - Chat Proxy")
-    print("  Mo browser: http://localhost:8000/chat.html")
-    print("  Nhan Ctrl+C de dung")
-    print("=" * 56)
+    import os
+    port = int(os.environ.get("PORT", 8080))
+    host = "0.0.0.0"
+    server = HTTPServer((host, port), ProxyHandler)
+    print(f"  Khang's CORS Proxy running on {host}:{port}")
     server.serve_forever()
