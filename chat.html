@@ -2849,10 +2849,10 @@ document.querySelectorAll("[data-region]").forEach(btn => {
    CHAT
 ════════════════════════════════════════════ */
 /* ── Routing: local dev uses local proxy; anywhere else uses public CORS proxy ── */
-const PUBLIC_PROXY = "https://endpoint-590186ac-68fc-4b09-9d53-e4723ca2757d.agentbase-runtime.aiplatform.vngcloud.vn/proxy";
-const LOCAL_PROXY  = "http://localhost:8000/proxy";
+const PUBLIC_BASE  = "https://endpoint-590186ac-68fc-4b09-9d53-e4723ca2757d.agentbase-runtime.aiplatform.vngcloud.vn";
+const LOCAL_BASE   = "http://localhost:8000";
 const IS_LOCAL     = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
-const ENDPOINT     = IS_LOCAL ? LOCAL_PROXY : PUBLIC_PROXY;
+const BASE_URL     = IS_LOCAL ? LOCAL_BASE : PUBLIC_BASE;
 const USER_ID    = "khang";
 const SESSION_ID = "magic-" + Date.now();
 let busy = false;
@@ -2890,16 +2890,25 @@ async function sendText(msg, _retryCount = 0) {
   const timer = setTimeout(() => controller.abort(), 300_000); // 5-min client-side limit
 
   try {
-    // Use text/plain to avoid CORS preflight (simple request — no OPTIONS needed)
-    // user_id and session_id are embedded in the body instead of custom headers
-    const res  = await fetch(ENDPOINT, {
+    // Step 1: POST to /async — returns job_id immediately (avoids Kong 60s timeout)
+    const startRes = await fetch(BASE_URL + "/async", {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "text/plain" },
       body: JSON.stringify({ message: text, user_id: USER_ID, session_id: SESSION_ID }),
     });
+    const startData = await startRes.json();
+    if (!startData.job_id) throw new Error(startData.error || "No job_id returned");
+
+    // Step 2: Poll /async/{job_id} every 4s until result is ready
+    let data;
+    while (true) {
+      await new Promise(r => setTimeout(r, 4000));
+      const pollRes = await fetch(BASE_URL + "/async/" + startData.job_id, { signal: controller.signal });
+      const pollData = await pollRes.json();
+      if (pollData.status !== "pending") { data = pollData; break; }
+    }
     clearTimeout(timer);
-    const data = await res.json();
     typing.remove();
 
     if (data.status === "success") {
